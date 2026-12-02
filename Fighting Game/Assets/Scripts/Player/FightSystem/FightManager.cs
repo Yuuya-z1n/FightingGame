@@ -37,6 +37,8 @@ public class FightManager : MonoBehaviour
     private LocalInputSource input2;
     private float accumulator;
 
+    public FrameRecorder FrameRecorder { get; private set; } = new FrameRecorder();
+
     public MatchSim Sim { get { return sim; } }
     public RoundSim Round { get { return round; } }
     public int MaxHealth { get { return fighterParams.maxHealth; } }
@@ -130,11 +132,15 @@ public class FightManager : MonoBehaviour
     private void StepOneTick()
     {
         round.Tick(input1.Consume(), input2.Consume());
-        if(round.SimWasReset)
+
+        if (round.SimWasReset)
         {
             SnapViews();
             return;
         }
+
+        FrameRecorder.Record(sim.Frame, sim.Get(0), sim.Get(1));
+
         if (view1 != null) view1.PushState(sim.Get(0));
         if (view2 != null) view2.PushState(sim.Get(1));
     }

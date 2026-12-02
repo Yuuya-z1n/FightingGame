@@ -12,6 +12,8 @@ public class MenuManager : MonoBehaviour
     [Header("子メニュー")]
     [SerializeField] private GameObject[] childMenuPanels;
 
+    [SerializeField] private GameObject attackCustomPanel;
+
     [Header("Input Actions")]
     [SerializeField] private InputActionReference menuAction;    //Menuボタン
     [SerializeField] private InputActionReference selectAction;
@@ -91,10 +93,16 @@ public class MenuManager : MonoBehaviour
             ToggleMenu();
         }
 
-        // Bボタンで親Menuに戻る
-        // Bボタンで子メニューを閉じる、または親Menuに戻る
-        if (Pressed(backAction))
+        // AttackCustom画面が開いている場合はMenuManagerのB処理を行わない
+        if (attackCustomPanel != null &&
+            attackCustomPanel.activeInHierarchy)
         {
+            return;
+        }
+
+        // Bボタンで親Menuに戻る
+        if (Pressed(backAction))
+        { 
             // 子メニューが開いていれば、最初の1つを閉じる
             if (CloseActiveChildMenu())
             {

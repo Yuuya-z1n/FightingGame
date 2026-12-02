@@ -9,6 +9,9 @@ public class HitBox : MonoBehaviour
     private Vector2 crntKnockback = new Vector2(2f, 1f);
     private int crntHitStop = 3;
 
+    private int crntHitStun = 0;
+
+
     [Header("所有者情報")]
     [SerializeField] private GameObject owner;
 
@@ -28,8 +31,15 @@ public class HitBox : MonoBehaviour
             // 相手にダメージを与える
             targetHurtBox.TakeDamage(owner, crntDamage, crntKnockback, ChangeFrameTime(crntHitStop));
         }
-    }
+        // ダミー専用のHurtBox
+        if (other.TryGetComponent<DummyHurtBox>(out var dummyHurtBox))
+        {
+            if (dummyHurtBox.Owner == this.owner) return;
 
+            // ダミーにヒット硬直を適用
+            dummyHurtBox.TakeHit(crntHitStun);
+        }
+    }
     private void Awake()
     {
         col = GetComponent<Collider>();
@@ -73,6 +83,7 @@ public class HitBox : MonoBehaviour
         crntDamage = data.damage;
         crntKnockback = new Vector2(data.knockbackX, data.knockbackY);
         crntHitStop = data.hitStop;
+        crntHitStun = data.hitStun;
 
         if (col == null) col = GetComponent<Collider>();
         if (col is BoxCollider box)

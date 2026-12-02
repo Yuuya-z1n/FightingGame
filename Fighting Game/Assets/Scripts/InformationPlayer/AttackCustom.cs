@@ -15,7 +15,7 @@ using UnityEngine.UI;
 /// 注意: 対象ボタンの Navigation は None にしてください（UIの自動ナビゲーションと二重に動くため）。
 /// </summary>
 public class AttackCustom : MonoBehaviour
-{ 
+{
     [Serializable]
     public class ButtonRow
     {
@@ -75,6 +75,7 @@ public class AttackCustom : MonoBehaviour
     [SerializeField] InputActionReference nextAttackAction; // RB (Button)
     [SerializeField] InputActionReference navigateAction;   // D-pad (Vector2)
     [SerializeField] InputActionReference decideAction;     // A  (Button)
+    [SerializeField] InputActionReference cancelAction; // B（解除）
 
     [Header("キーボード")]
     [SerializeField] bool enableKeyboard = true;
@@ -94,16 +95,23 @@ public class AttackCustom : MonoBehaviour
     { 1, 1, 1 }  // 大攻撃：ダメージ・発生・硬直
     };
 
+    // 各攻撃・各項目の確定状態
+    readonly bool[,] confirmed = new bool[3, 3];
+    // 各攻撃の項目を確定した順番
+    readonly int[,] confirmationOrder = new int[3, 3];
+    // 攻撃ごとの確定回数
+    readonly int[] confirmationCounters = new int[3];
+
     int lastX, lastY; // D-padのエッジ検出用
 
     [SerializeField] GameObject[] hideObjects;
-    
+
     [SerializeField] private Color selectedColor = Color.red;
-    
+
     void Awake()
     {
         if (!enableKeyboard) return;
-        
+
         kbPrev = new InputAction("KbPrevAttack", InputActionType.Button, "<Keyboard>/q");
         kbNext = new InputAction("KbNextAttack", InputActionType.Button, "<Keyboard>/e");
         kbDecide = new InputAction("KbDecide", InputActionType.Button, "<Keyboard>/space");
@@ -121,6 +129,7 @@ public class AttackCustom : MonoBehaviour
         Enable(nextAttackAction);
         Enable(navigateAction);
         Enable(decideAction);
+        Enable(cancelAction);
 
         kbPrev?.Enable();
         kbNext?.Enable();
@@ -175,11 +184,25 @@ public class AttackCustom : MonoBehaviour
         return attacks == null ? 0 : attacks.Length;
     }
 
+    public bool IsAllConfirmed()
+    {
+        for (int a = 0; a < 3; a++)
+        {
+            for (int r = 0; r < 3; r++)
+            {
+                if (!confirmed[a, r])
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
     void Update()
     {
         //if (Gamepad.current != null) return;   
-        if (Pressed(prevAttackAction,kbPrev)) ChangeAttack(-1);
-        if (Pressed(nextAttackAction,kbNext)) ChangeAttack(1);
+        if (Pressed(prevAttackAction, kbPrev)) ChangeAttack(-1);
+        if (Pressed(nextAttackAction, kbNext)) ChangeAttack(1);
 
         // D-pad（Vector2）を「押した瞬間」だけ処理する
         Vector2 v = Vector2.zero;
@@ -194,10 +217,12 @@ public class AttackCustom : MonoBehaviour
         lastX = x;
         lastY = y;
 
-        if (Pressed(decideAction,kbDecide)) Decide();
+        if (Pressed(decideAction, kbDecide)) Decide();
+        if (Pressed(cancelAction, null))
+            CancelLastConfirmed();
     }
 
-    static bool Pressed(InputActionReference r,InputAction kb)
+    static bool Pressed(InputActionReference r, InputAction kb)
     {
         return (r != null && r.action.WasPressedThisFrame()) || (kb != null && kb.WasPressedThisFrame());
     }
@@ -234,14 +259,55 @@ public class AttackCustom : MonoBehaviour
     // 選択している項目の切り替え
     void ChangeValue(int dir)
     {
+        if (confirmed[attackIndex, rowIndex])
+            return;
+
         var row = CurrentRow;
-        if (row == null || row.buttons == null || row.buttons.Length == 0) return;
+
+        if (row == null || row.buttons == null || row.buttons.Length == 0)
+            return;
 
         int n = row.buttons.Length;
-        valueIndex[attackIndex, rowIndex] = (valueIndex[attackIndex, rowIndex] + dir + n) % n;
+        int startIndex = valueIndex[attackIndex, rowIndex];
 
-        RefreshColors();
-        SelectCurrentButton();
+        for (int step = 1; step <= n; step++)
+        {
+            int nextIndex = (startIndex + dir * step + n * 2) % n;
+
+            if (!CanSelectValue(attackIndex, rowIndex, nextIndex))
+                continue;
+
+            valueIndex[attackIndex, rowIndex] = nextIndex;
+
+            RefreshColors();
+            SelectCurrentButton();
+            return;
+        }
+    }
+
+    bool CanSelectValue(int attack, int row, int candidateIndex)
+    {
+        // 今回選択する項目の点数
+        int total = candidateIndex + 1;
+
+        // ほかの2項目を計算
+        for (int r = 0; r < 3; r++)
+        {
+            if (r == row) continue;
+
+            if (confirmed[attack, r])
+            {
+                // 確定済みなら確定した点数を加算
+                total += valueIndex[attack, r] + 1;
+            }
+            else
+            {
+                // 未確定なら最低1点を確保
+                total += 1;
+            }
+        }
+
+        return total <= 6;
     }
 
     ButtonRow CurrentRow => attacks[attackIndex]?.GetRow(rowIndex);
@@ -349,14 +415,57 @@ public class AttackCustom : MonoBehaviour
 
     void Decide()
     {
+        if (confirmed[attackIndex, rowIndex])
+            return;
+
+        // 合計点数が6点を超える場合は決定させない
+        if (!CanSelectValue(attackIndex,rowIndex,valueIndex[attackIndex, rowIndex]))
+            return;
+
+        confirmed[attackIndex, rowIndex] = true;
+
+        confirmationCounters[attackIndex]++;
+        confirmationOrder[attackIndex, rowIndex] =
+            confirmationCounters[attackIndex];
+
         Debug.Log(
-            $"攻撃：{attacks[attackIndex].label} / " +
+            $"確定：{attacks[attackIndex].label} / " +
             $"項目：{RowNames[rowIndex]} / " +
             $"値：{GetValue(attackIndex, rowIndex)}"
         );
 
+        RefreshColors();
+        SelectCurrentButton();
     }
 
+    void CancelLastConfirmed()
+    {
+        int lastRow = -1;
+        int lastOrder = 0;
+
+        // 最後に確定した項目を探す
+        for (int r = 0; r < 3; r++)
+        {
+            if (confirmed[attackIndex, r] &&
+                confirmationOrder[attackIndex, r] > lastOrder)
+            {
+                lastOrder = confirmationOrder[attackIndex, r];
+                lastRow = r;
+            }
+        }
+
+        if (lastRow < 0)
+            return;
+
+        // 確定を解除
+        confirmed[attackIndex, lastRow] = false;
+        confirmationOrder[attackIndex, lastRow] = 0;
+
+        Debug.Log($"確定解除：{RowNames[lastRow]}");
+
+        RefreshColors();
+        SelectCurrentButton();
+    }
     void HideUI()
     {
         foreach (GameObject obj in hideObjects)
@@ -383,6 +492,4 @@ public class AttackCustom : MonoBehaviour
         selectionArrow.position =
             target.position + (Vector3)arrowOffset;
     }
-
-
 }
