@@ -2564,26 +2564,31 @@ MonoBehaviour:
   view2: {fileID: 1262139240}
   csvResourceName: test
   fighterParams:
-    maxHealth: 2147483647
+    maxHealth: 100000
     chipCanKill: 1
     walkForwardSpeed: 83
     walkBackSpeed: 75
-    jumpSpeed: 400
-    jumpForwardSpeed: 83
-    jumpBackSpeed: 75
-    gravity: 15
+    jumpSpeed: 500
+    jumpForwardSpeed: 90
+    jumpBackSpeed: 70
+    gravity: 20
     hitStunGroundFriction: 2
     downFrame: 40
     wakeUpFrame: 35
     throwTechFrames: 6
     throwEscFrames: 30
     throwEscPushSpeed: 120
+    throwMotionFrames: 60
     stepInputFrames: 19
     forwardStepSpeed: 130
     forwardStepFrames: 23
     backStepSpeed: 110
     backStepFrames: 16
     inputBufferFrames: 6
+    comboStarterDefault: 10
+    comboStep: 10
+    comboMinScale: 20
+    specialMinScale: 30
     allowSpecialCancel: 1
     specialBindings:
     - direction: 6

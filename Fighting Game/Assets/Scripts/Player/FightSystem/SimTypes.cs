@@ -106,21 +106,29 @@ namespace FightSim
         Jump,               // 垂直
         ForwardJump,        // 前飛び
         BackJump,           // 後ろ飛び
-        LightAttack,        // 弱攻撃
-        MediumAttack,       // 中攻撃
-        HeavyAttack,        // 強攻撃
+        Stand_Light,
+        Stand_Medium,
+        Stand_Heavy,
+        Crouch_Light,
+        Crouch_Medium,
+        Crouch_Heavy,
         SpecialAttack1,     // 必殺技1(昇竜)
         //SpecialAttack2, // 必殺技2
         //SpecialAttack3, // 必殺技3
 
         ThrowAttack,    // 投げ
+        Throwing,       // 投げ最中
         ThrowMiss,      // 投げスカリ
         ThrowEsc,       // 投げ抜け
         Thrown,         // 投げられ中
+
         AirAttack,  // 空中攻撃
-        HitStun,    // 食らい硬直
         AirHit,     // 空中食らい
+        HitStun,    // 食らい硬直
+        Stand_HitStun,
+        Crouch_HitStun,
         BlockStun,  // ガード硬直
+
         Down,       // (KO使いまわしのモーション予定
         WakeUp,     // 起き上がり
         Win,
@@ -161,6 +169,7 @@ namespace FightSim
         public int throwTechFrames = 4;      // 掴まれてから投げ抜けできるフレーム数
         public int throwEscFrames = 30;       // 投げ抜け後、両者が動けない時間
         public int throwEscPushSpeed = 40;    // 投げ抜け時に離れる初速（sim単位/フレーム）
+        public int throwMotionFrames = 40;          // 投げアニメーションの長さ
 
         public int stepInputFrames = 12;      // ステップの入力受付
         public int forwardStepSpeed = 130;    // 前ステップの速度
@@ -170,6 +179,12 @@ namespace FightSim
 
         // ---- 入力 ----
         public int inputBufferFrames = 6;    // 先行入力の受付フレーム数
+
+        // --- コンボ補正(%) ---
+        public int comboStarterDefault = 10;    // 始動補正が未設定の場合の値(デフォルトで10%の補正)
+        public int comboStep = 10;              // 2撃目以降に下がる値
+        public int comboMinScale = 20;          // 補正率の下限
+        public int specialMinScale = 30;        // 必殺技ヒット時の最低保証ダメージ割合
 
         // ---- 必殺技 ----
         // 通常技がヒット/ガードされた後に、必殺技でキャンセルできるか
@@ -222,6 +237,7 @@ namespace FightSim
         public int invulnFrames;    // 技の開始から何フレームの間、攻撃を受けないか（昇竜の無敵など）
         public bool stopXAtApex;    // 最高到達点（上昇が終わった瞬間）で、横移動を止めて垂直に落ちるか（昇竜など）
         public int knockDownCombo;  // ダウンする技のコンボ数
+        public int comboStarterScale;   // 始動補正
 
         public bool IsValid { get { return active > 0; } }
         public int TotalFrames { get { return startup + active + recovery; } }
@@ -251,6 +267,7 @@ namespace FightSim
             r.invulnFrames = d.invulnFrames;
             r.stopXAtApex = d.stopXAtApex != 0;
             r.knockDownCombo = d.knockDownCombo;
+            r.comboStarterScale = d.comboStarterScale;
             return r;
         }
 
@@ -311,7 +328,8 @@ namespace FightSim
         public int health;
         public int comboCount;    // 今のコンボで受けたヒット数
         public bool knockdown;    // ダウン確定
-
+        public int comboScale;    // 現在のコンボ補正率
+        public bool throwBack;    // 投げ成立中に後ろが入っているか
         public InputButtons prevButtons; // 前フレームの入力（押した瞬間の検出用）
         public int bufLight;      // 先行入力の残りフレーム
         public int bufMedium;
