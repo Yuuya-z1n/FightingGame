@@ -20,6 +20,8 @@ public struct NetFighter : INetworkStruct
     public int health;
     public int comboCount;
     public NetworkBool knockdown;
+    public int comboScale;
+    public NetworkBool throwBack;
 
     public ushort prevButtons;
     public int bufLight;
@@ -74,6 +76,8 @@ public static class NetSimConvert
         n.health = s.health;
         n.comboCount = s.comboCount;
         n.knockdown = s.knockdown;
+        n.comboScale = s.comboScale;
+        n.throwBack = s.throwBack;
         n.prevButtons = (ushort)s.prevButtons;
         n.bufLight = s.bufLight;
         n.bufMedium = s.bufMedium;
@@ -101,6 +105,8 @@ public static class NetSimConvert
         s.health = n.health;
         s.comboCount = n.comboCount;
         s.knockdown = n.knockdown;
+        s.comboScale = n.comboScale;
+        s.throwBack = n.throwBack;
         s.prevButtons = (InputButtons)n.prevButtons;
         s.bufLight = n.bufLight;
         s.bufMedium = n.bufMedium;

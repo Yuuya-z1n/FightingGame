@@ -55,4 +55,5 @@ public struct AttackData
     public int invulnFrames;    // 技の開始から無敵になるフレーム数
     public int stopXAtApex;
     public int knockDownCombo;  // 相手へのヒット数カウント。この値以上になるとダウン(0はダウンしない)
+    public int comboStarterScale; // 始動補正(%) 0の場合はFighterParamsの規定値を用いる
 }

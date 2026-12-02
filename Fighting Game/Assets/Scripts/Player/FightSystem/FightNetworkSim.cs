@@ -1,4 +1,5 @@
-﻿using Fusion;
+﻿using System.Collections.Generic;
+using Fusion;
 using FightSim;
 using UnityEngine;
 
@@ -17,6 +18,12 @@ public class FightNetworkSim : NetworkBehaviour
     public int MissingInputTicks { get; private set; }
     public int MaxMissingStreak { get; private set; }
     private int missingStreak;
+
+    public int MispredictP1 { get; private set; }
+    public int MispredictP2 { get; private set; }
+    private readonly Dictionary<int, NetRound> predictedHistory = new Dictionary<int, NetRound>();
+
+    public int ErrorP1 { get; private set; }
 
     private FightManager manager;
     private int lastFrame = -1;
@@ -40,7 +47,7 @@ public class FightNetworkSim : NetworkBehaviour
 
         manager.SetNetworkDriven(true);
 
-        // クライアントでも FixedUpdateNetwork を動かす（予測のため）
+        // クライアントでも FixedUpdateNetwork を動かす
         Runner.SetIsSimulated(Object, true);
 
         if (Object.HasStateAuthority)
@@ -62,6 +69,18 @@ public class FightNetworkSim : NetworkBehaviour
     {
         if (manager == null) return;
         RoundSim round = manager.Round;
+
+        NetRound loaded = State;
+        if(!Object.HasStateAuthority)
+        {
+            NetRound predicted;
+            if(predictedHistory.TryGetValue(Runner.Tick.Raw - 1, out predicted))
+            {
+                if (predicted.p1.posX != loaded.p1.posX || predicted.p1.stateId != loaded.p1.stateId) MispredictP1++;
+                if (predicted.p2.posX != loaded.p2.posX || predicted.p2.stateId != loaded.p2.stateId) MispredictP2++;
+                ErrorP1 += Mathf.Abs(predicted.p1.posX - loaded.p1.posX);
+            }
+        }
 
         // Fusion が保持している状態から始める
         round.Load(NetSimConvert.FromNet(State));
@@ -88,7 +107,15 @@ public class FightNetworkSim : NetworkBehaviour
 
         round.Tick((InputButtons)b0, (InputButtons)b1);
 
-        State = NetSimConvert.ToNet(round.Save());
+
+        NetRound next = NetSimConvert.ToNet(round.Save());
+        State = next;
+
+        if(!Object.HasStateAuthority)
+        {
+            predictedHistory[Runner.Tick.Raw] = next;
+            predictedHistory.Remove(Runner.Tick.Raw - 120);
+        }
 
         if (round.SimWasReset) resetPending = true;
     }
