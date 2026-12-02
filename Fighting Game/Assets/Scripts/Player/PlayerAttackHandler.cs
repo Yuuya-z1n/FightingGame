@@ -21,6 +21,17 @@ public class PlayerAttackHandler : MonoBehaviour
     private Coroutine attackCoroutine;
     private PlayerFacingHandler facingHandler;
 
+    // フレームメーター用
+    public int CurrentStartup { get; private set; }
+    public int CurrentActive { get; private set; }
+    public int CurrentRecovery { get; private set; }
+
+    public int RemainingFrames { get; private set; }
+
+    public string CurrentPhase { get; private set; } = "待機";
+
+    public bool IsAttacking => isAttacking;
+
     private void Awake()
     {
         if (inputHandler == null) inputHandler = GetComponent<PlayerInputHandler>();
@@ -65,40 +76,68 @@ public class PlayerAttackHandler : MonoBehaviour
         Debug.Log($"【{strength}攻撃】レバー方向: {dir} | 発生:{crntAttack.startup}F");
     }
 
+
     private IEnumerator AttackSequence(AttackData data)
     {
+        CurrentStartup = data.startup;
+        CurrentActive = data.active;
+        CurrentRecovery = data.recovery;
+
         facingHandler.canTurn = false;
         isAttacking = true;
-        if (movement != null) movement.isCanMove = false;
 
-        // CSVの hitBoxName に応じて attackHitBox か throwHitBox を選択
+        if (movement != null)
+            movement.isCanMove = false;
+
         HitBox targetHitBox = GetHitBoxByName(data.hitBoxName);
-        Collider targetCollider = (targetHitBox != null) ? targetHitBox.GetComponent<Collider>() : null;
+        Collider targetCollider = targetHitBox != null
+            ? targetHitBox.GetComponent<Collider>()
+            : null;
 
         // 発生
-        yield return new WaitForSeconds(ChangeFrameTime(data.startup));
+        CurrentPhase = "発生";
+        yield return CountFrames(data.startup);
 
         // 持続
+        CurrentPhase = "持続";
+
         if (targetCollider != null)
         {
             targetHitBox.ApplyAttackData(data);
             targetCollider.enabled = true;
         }
-        yield return new WaitForSeconds(ChangeFrameTime(data.active));
+
+        yield return CountFrames(data.active);
 
         // HitBox無効化
         if (targetCollider != null)
-        {
             targetCollider.enabled = false;
-        }
 
         // 硬直
-        yield return new WaitForSeconds(ChangeFrameTime(data.recovery));
+        CurrentPhase = "硬直";
+        yield return CountFrames(data.recovery);
 
-        if (movement != null) movement.isCanMove = true;
+        if (movement != null)
+            movement.isCanMove = true;
+
         isAttacking = false;
         attackCoroutine = null;
         facingHandler.canTurn = true;
+
+        CurrentPhase = "待機";
+        RemainingFrames = 0;
+    }
+
+    // 残りフレームをカウントする
+    private IEnumerator CountFrames(int frames)
+    {
+        RemainingFrames = frames;
+
+        for (int i = 0; i < frames; i++)
+        {
+            yield return new WaitForSeconds(ChangeFrameTime(1));
+            RemainingFrames--;
+        }
     }
 
     // CSVからデータを取り出す
