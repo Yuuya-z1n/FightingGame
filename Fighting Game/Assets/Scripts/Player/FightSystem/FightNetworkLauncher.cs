@@ -133,6 +133,13 @@ public class FightNetworkLauncher : MonoBehaviour, INetworkRunnerCallbacks
             GUI.Label(new Rect(cx - 150, 84, 360, 24), "Client input missing : " + diagSim.MissingInputTicks
                 + " / " + f + " (" + (100f * diagSim.MissingInputTicks / f). ToString("F1") + "%) max streak : " + diagSim.MaxMissingStreak);
         }
+        if(diagSim != null && activeRunner != null && !activeRunner.IsServer)
+        {
+            GUI.Label(new Rect(cx - 150, 84, 420, 24),
+                "Mispredict P1(host): " + diagSim.MispredictP1 + " err " + diagSim.ErrorP1 +
+                "   P2(client): " + diagSim.MispredictP2);
+        }
+
     }
 
     // ----------------------------------

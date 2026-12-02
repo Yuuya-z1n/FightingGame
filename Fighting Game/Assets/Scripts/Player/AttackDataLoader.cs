@@ -55,7 +55,9 @@ public static class AttackDataLoader
                 startVelY = ParseFloat(v, 19, row),                  // 技の開始時の上方向の速度
                 invulnFrames = ParseInt(v, 20, row),                 // 技の開始から無敵になるフレーム数
                 stopXAtApex = ParseInt(v, 21, row),                  // 昇竜など、最高到達点に至った時に垂直落下するかどうか
-                knockDownCombo = ParseInt(v, 22, row)                // 相手へのヒット数カウント。この値以上になるとダウン(0はダウンしない)   
+                knockDownCombo = ParseInt(v, 22, row),               // 相手へのヒット数カウント。この値以上になるとダウン(0はダウンしない)   
+
+                comboStarterScale = ParseInt(v, 23, row)             // 始動補正(%)
             };
 
             dictionary[data.attackID] = data;
