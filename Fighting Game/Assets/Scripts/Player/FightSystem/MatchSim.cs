@@ -207,6 +207,7 @@ namespace FightSim
                 case FighterStateId.BlockStun:
                     // ダウン確定の空中被弾は着地まで硬直が解けない
                     if (IsHitStun(s.stateId) && s.knockdown) break;
+                    if (s.stateFrame >= p.hitStunGroundFriction) EndToNeutral(ref s);
                     break;
 
                 case FighterStateId.Down:
