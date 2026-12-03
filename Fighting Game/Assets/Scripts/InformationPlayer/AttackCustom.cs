@@ -246,6 +246,8 @@ public class AttackCustom : MonoBehaviour
     void ChangeAttack(int dir)
     {
         attackIndex = (attackIndex + dir + 3) % 3;
+
+        rowIndex = 0; // 攻撃を切り替えたら項目はダメージに戻す
         SelectCurrentButton();
     }
 
