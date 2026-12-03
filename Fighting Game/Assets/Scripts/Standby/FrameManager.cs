@@ -157,7 +157,10 @@ public class FrameManager : MonoBehaviour
     private void RecordHitStun(
         FightSim.FighterSimState state, int frame, int player)
     {
-        if (state.stateId != FightSim.FighterStateId.HitStun &&
+        if (state.stateId != FightSim.FighterStateId.Stand_HitStun_High &&
+            state.stateId != FightSim.FighterStateId.Stand_HitStun_Low   &&
+            state.stateId != FightSim.FighterStateId.Crouch_HitStun_High &&
+            state.stateId != FightSim.FighterStateId.Crouch_HitStun_Low   &&
             state.stateId != FightSim.FighterStateId.AirHit)
             return;
 
