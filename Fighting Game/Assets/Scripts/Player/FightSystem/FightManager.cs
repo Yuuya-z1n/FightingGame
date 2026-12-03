@@ -37,9 +37,16 @@ public class FightManager : MonoBehaviour
     private LocalInputSource input2;
     private float accumulator;
 
+    public FrameRecorder FrameRecorder { get; private set; } = new FrameRecorder();
+
     public MatchSim Sim { get { return sim; } }
     public RoundSim Round { get { return round; } }
     public int MaxHealth { get { return fighterParams.maxHealth; } }
+
+    // ネットワーク関係
+    // trueの場合はローカルのTickを進めない
+    public bool NetworkDriven { get; private set; }
+    public void SetNetworkDriven(bool value) { NetworkDriven = value; }
 
     private void Awake()
     {
@@ -98,7 +105,7 @@ public class FightManager : MonoBehaviour
 
     private void Update()
     {
-        if (sim == null) return;
+        if (sim == null || NetworkDriven) return;
 
         if (enableResetKey && Input.GetKeyDown(KeyCode.R)) ResetMatch();
 
@@ -125,11 +132,15 @@ public class FightManager : MonoBehaviour
     private void StepOneTick()
     {
         round.Tick(input1.Consume(), input2.Consume());
-        if(round.SimWasReset)
+
+        if (round.SimWasReset)
         {
             SnapViews();
             return;
         }
+
+        FrameRecorder.Record(sim.Frame, sim.Get(0), sim.Get(1));
+
         if (view1 != null) view1.PushState(sim.Get(0));
         if (view2 != null) view2.PushState(sim.Get(1));
     }
@@ -141,10 +152,23 @@ public class FightManager : MonoBehaviour
         SnapViews();
     }
 
-    private void SnapViews()
+    public void SnapViews()
     {
         if (view1 != null) view1.Snap(sim.Get(0));
         if (view2 != null) view2.Snap(sim.Get(1));
+    }
+
+    // ネットでのsim状態を反映する
+    public void PushViews()
+    {
+        if (view1 != null) view1.PushState(sim.Get(0));
+        if (view2 != null) view2.PushState(sim.Get(1));
+    }
+
+    public void RenderViews(float alpha)
+    {
+        if (view1 != null) view1.Render(alpha);
+        if (view2 != null) view2.Render(alpha);
     }
 
     // ---- 判定ボックスの可視化 ----

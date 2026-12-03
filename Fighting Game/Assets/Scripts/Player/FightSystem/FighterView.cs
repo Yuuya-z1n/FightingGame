@@ -32,6 +32,8 @@ public class FighterView : MonoBehaviour
     // プレイヤーが2P側にいるかどうかでアニメーションを反転させる
     private static readonly int mirrorHash = Animator.StringToHash("Mirror");
     private bool hasMirrorParam;
+    // PushStateで受け取ったstateFrame
+    private int lastStateFrame;
 
     // FightingCamera などから参照される
     public bool IsGrounded { get; private set; }
@@ -116,14 +118,18 @@ public class FighterView : MonoBehaviour
         StateId = s.stateId;
         transform.rotation = Quaternion.Euler(0f, s.facingRight ? 0f : 180f, 0f);
         if (hasMirrorParam) anim.SetBool(mirrorHash, !s.facingRight);
+        lastStateFrame = s.stateFrame;
     }
 
     private void ApplyAnimation(FighterSimState s)
     {
         // 直前が同じであれば早期リターン
-        if (s.stateId == StateId) return;
-
-        Debug.Log($"アニメーションが変わりました。{StateId} -> {s.stateId}");
+        if (s.stateId == StateId)
+        {
+            bool restarted = !IsLoopState(s.stateId) && s.stateFrame < lastStateFrame;
+            if(!restarted) return;
+        }
+        //Debug.Log($"アニメーションが変わりました。{StateId} -> {s.stateId}");
         
 
         switch (s.stateId)
@@ -158,10 +164,44 @@ public class FighterView : MonoBehaviour
                 AnimationChanger("BackJump");
                 break;
 
+            // 立ち小P
+            case FighterStateId.Stand_Light:
+                AnimationChanger("Stand_Light");
+                break;
+
+            // 立ち中P
+            case FighterStateId.Stand_Medium:
+                AnimationChanger("Stand_Medium");
+                break;
+
+            // 立ち大K
+            case FighterStateId.Stand_Heavy:
+                AnimationChanger("Stand_Heavy");
+                break;
+
+            // しゃがみ小P
+            case FighterStateId.Crouch_Light:
+                AnimationChanger("Crouch_Light");
+                break;
+
+            // しゃがみ中P
+            case FighterStateId.Crouch_Medium:
+                AnimationChanger("Crouch_Medium");
+                break;
+
+            // しゃがみ大K
+            case FighterStateId.Crouch_Heavy:
+                AnimationChanger("Crouch_Heavy");
+                break;
+
+            // 空中攻撃
+            case FighterStateId.AirAttack:
+                AnimationChanger("JumpAttack");
+                break;
+
             // 昇竜拳
             case FighterStateId.SpecialAttack1:
                 AnimationChanger("SpecialAttack1");
-                Debug.Log("昇竜拳！");
                 break;
 
             // しゃがむ
@@ -182,12 +222,18 @@ public class FighterView : MonoBehaviour
 
             // 投げ
             case FighterStateId.ThrowAttack:
+            case FighterStateId.ThrowMiss:
                 AnimationChanger("Throw");
+                break;
+
+            // 投げている最中
+            case FighterStateId.Throwing:
+                AnimationChanger("Throwing");
                 break;
 
             // 投げられ
             case FighterStateId.Thrown:
-                AnimationChanger("Throw_Uke");
+                AnimationChanger("Thrown");
                 break;
 
             // 前ステップ
@@ -198,6 +244,10 @@ public class FighterView : MonoBehaviour
             // 後ろステップ
             case FighterStateId.BackStep:
                 AnimationChanger("BackStep");
+                break;
+
+            case FighterStateId.HitStun:
+                AnimationChanger("HitStun");
                 break;
 
             // 勝利ポーズ
@@ -216,11 +266,25 @@ public class FighterView : MonoBehaviour
         if (anim.HasState(layerIndex, stateHash))
         {
             int crossFrame = 3;
-            anim.CrossFade(name, ChangeFrameTime(crossFrame));
+            anim.CrossFade(name, ChangeFrameTime(crossFrame), 0, 0f);
         }
         else
         {
             Debug.LogError($"指定されたアニメーションが見つかりません {name}");
+        }
+    }
+
+    private bool IsLoopState(FighterStateId stateId)
+    {
+        switch (stateId)
+        {
+            case FighterStateId.Idle:
+            case FighterStateId.WalkForward:
+            case FighterStateId.WalkBack:
+            case FighterStateId.Crouch:
+                return true;
+            default:
+                return false;
         }
     }
 }

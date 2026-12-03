@@ -34,13 +34,13 @@
         "SimulationUpdateTimeMode": 0,
         "PlayerCount": 10,
         "TickRateSelection": {
-            "Client": 0,
-            "ClientSendInterval": 0,
-            "ServerTickInterval": 0,
-            "ServerSendInterval": 0,
-            "ClientSendIndex": 0,
-            "ServerIndex": 0,
-            "ServerSendIndex": 0
+            "Client": 60,
+            "ClientSendInterval": 1,
+            "ServerTickInterval": 1,
+            "ServerSendInterval": 1,
+            "ClientSendIndex": 1,
+            "ServerIndex": 1,
+            "ServerSendIndex": 1
         }
     },
     "TimeSync": {
@@ -49,16 +49,16 @@
         "RedundantSnapshots": 1.0,
         "StateReceiveBufferDelayAdded": 0,
         "StateReceiveBufferDelayAddedUnit": 0,
-        "InputReceiveBufferSettings": 0,
+        "InputReceiveBufferSettings": 1,
         "MaxLateInputs": 5.0,
         "RedundantInputs": 1.0,
-        "InputReceiveBufferDelayAdded": 0,
+        "InputReceiveBufferDelayAdded": 3,
         "InputReceiveBufferDelayAddedUnit": 0,
-        "InputDelaySettings": 0,
-        "MinimumInputDelay": 0,
+        "InputDelaySettings": 1,
+        "MinimumInputDelay": 100,
         "MinimumInputDelayUnit": 0,
-        "ClientsCanAddInputDelayToLimitResims": false,
-        "ClientMaxResimsPerFrame": -1
+        "ClientsCanAddInputDelayToLimitResims": true,
+        "ClientMaxResimsPerFrame": 1
     },
     "Network": {
         "ConnectionTimeout": 10.0,
@@ -77,14 +77,14 @@
     "NetworkConditions": {
         "Enabled": false,
         "DelayShape": 0,
-        "DelayMin": 0.15,
-        "DelayMax": 0.15,
-        "DelayPeriod": 0.0,
+        "DelayMin": 0.05999999865889549,
+        "DelayMax": 0.15000000596046449,
+        "DelayPeriod": 2.0,
         "DelayThreshold": 0.0,
-        "AdditionalJitter": 0.05,
+        "AdditionalJitter": 0.019999999552965165,
         "LossChanceShape": 0,
-        "LossChanceMin": 0.05,
-        "LossChanceMax": 0.05,
+        "LossChanceMin": 0.0,
+        "LossChanceMax": 0.029999999329447748,
         "LossChanceThreshold": 0.0,
         "LossChancePeriod": 0.0,
         "AdditionalLoss": 0.0

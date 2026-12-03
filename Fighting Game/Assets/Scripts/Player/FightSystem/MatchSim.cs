@@ -1,6 +1,5 @@
+using EffekseerTool.Data.Value;
 using System;
-using System.Diagnostics;
-using UnityEditor;
 
 namespace FightSim
 {
@@ -45,6 +44,14 @@ namespace FightSim
         {
             return f[i];
         }
+        // フレームメーター用：攻撃データを取得
+        public AttackFrameData GetAttackData(int attackIndex)
+        {
+            if (attackIndex < 0 || attackIndex >= attacks.Length)
+                return new AttackFrameData();
+
+            return attacks[attackIndex];
+        }
 
         public void Reset()
         {
@@ -76,6 +83,7 @@ namespace FightSim
             s.stateId = FighterStateId.Idle;
             s.attackIndex = -1;
             s.health = p.maxHealth;
+            s.comboScale = 100;
             f[i] = s;
         }
 
@@ -101,20 +109,8 @@ namespace FightSim
         // ============================================================
         public void Tick(InputButtons in0, InputButtons in1)
         {
-            // このティックの開始時点でヒットストップ中か
-            bool frozen0 = f[0].hitStopFrames > 0;
-            bool frozen1 = f[1].hitStopFrames > 0;
-            int prevX0 = f[0].posX;
-            int prevX1 = f[1].posX;
-
-            // 入力バッファ（ヒットストップ中も入力は受け付ける）
-            UpdateInput(ref f[0], in0, frozen0);
-            UpdateInput(ref f[1], in1, frozen1);
-
-            // 状態更新と移動（ヒットストップ中は進めない）
-            if (frozen0) f[0].hitStopFrames--; else StepFighter(ref f[0], in0);
-            if (frozen1) f[1].hitStopFrames--; else StepFighter(ref f[1], in1);
-
+            int prevX0 = ResolveHitStop(ref f[0], in0);
+            int prevX1 = ResolveHitStop(ref f[1], in1);
             ResolveThrowStates();
             ResolvePush();
             LimitSeparation(prevX0, prevX1);
@@ -158,9 +154,12 @@ namespace FightSim
             // 状態の終了判定
             switch (s.stateId)
             {
-                case FighterStateId.LightAttack:
-                case FighterStateId.MediumAttack:
-                case FighterStateId.HeavyAttack:
+                case FighterStateId.Stand_Light:
+                case FighterStateId.Stand_Medium: 
+                case FighterStateId.Stand_Heavy:
+                case FighterStateId.Crouch_Light:
+                case FighterStateId.Crouch_Medium: 
+                case FighterStateId.Crouch_Heavy:
                 case FighterStateId.SpecialAttack1:
                 case FighterStateId.AirAttack:
                     if (s.attackIndex < 0 || s.stateFrame >= attacks[s.attackIndex].TotalFrames)
@@ -217,6 +216,7 @@ namespace FightSim
                         s.stateId = FighterStateId.WakeUp;
                         s.stateFrame = 0;
                     }
+                    // WakeUpでNeutralになるのでEndToNeutralは要らない
                     break;
 
                 case FighterStateId.WakeUp:
@@ -240,9 +240,12 @@ namespace FightSim
                     TryStartAttack(ref s, true);
                     break;
 
-                case FighterStateId.LightAttack:
-                case FighterStateId.MediumAttack:
-                case FighterStateId.HeavyAttack:
+                case FighterStateId.Stand_Light:
+                case FighterStateId.Stand_Medium:
+                case FighterStateId.Stand_Heavy:
+                case FighterStateId.Crouch_Light:
+                case FighterStateId.Crouch_Medium:
+                case FighterStateId.Crouch_Heavy:
                     // 通常技がヒット/ガードされた後は、必殺技でキャンセルできる
                     TryCancelIntoSpecial(ref s);
                     break;
@@ -368,7 +371,7 @@ namespace FightSim
         {
             s.attackIndex = idx;
             s.attackHasHit = false;
-            s.stateId = air ? FighterStateId.AirAttack : GroundAttackState(idx);
+            s.stateId = air ? FighterStateId.AirAttack : GroundAttackState(idx, ref s);
             s.stateFrame = 0;
 
             if (!air)
@@ -409,6 +412,13 @@ namespace FightSim
             return attackIndex >= (int)AttackType.Special1_L;
         }
 
+        // 必殺技かどうか
+        private static bool IsSpecialMove(int attackIndex)
+        {
+            // 引いてきた値が弱昇竜より大きいかつ空中攻撃より小さい値であれば
+            return attackIndex >= (int)AttackType.Special1_L && attackIndex < (int)AttackType.Air_Attack;
+        }
+
         // しゃがみ通常技か
         private static bool IsCrouchAttack(int attackIndex)
         {
@@ -418,11 +428,15 @@ namespace FightSim
         // 地上攻撃か
         private static bool IsGroundAttackState(FighterStateId id)
         {
-            return id == FighterStateId.LightAttack ||
-                   id == FighterStateId.MediumAttack ||
-                   id == FighterStateId.HeavyAttack ||
-                   id == FighterStateId.SpecialAttack1 ||
-                   id == FighterStateId.ThrowAttack;
+            return 
+                id == FighterStateId.Stand_Light    ||
+                id == FighterStateId.Stand_Medium   ||
+                id == FighterStateId.Stand_Heavy    ||
+                id == FighterStateId.Crouch_Light   ||
+                id == FighterStateId.Crouch_Medium  ||
+                id == FighterStateId.Crouch_Heavy   ||
+                id == FighterStateId.SpecialAttack1 ||
+                id == FighterStateId.ThrowAttack;
         }
 
         // 攻撃中か
@@ -433,18 +447,30 @@ namespace FightSim
 
         // 地上技の番号から攻撃の状態を決める
         // 必殺技を増やす場合はここにSpecialAttack2などの分岐を足す。
-        private static FighterStateId GroundAttackState(int attackIndex)
+        private static FighterStateId GroundAttackState(int attackIndex, ref FighterSimState s)
         {
             if (IsThrowAttack(attackIndex)) return FighterStateId.ThrowAttack;
             if (IsSpecialAttack(attackIndex)) return FighterStateId.SpecialAttack1;
 
-            switch (attackIndex % 3)
+            // しゃがみ版の技データであればしゃがみ版のステートにする
+            if(IsCrouchAttack(attackIndex))
             {
-                case 1: return FighterStateId.MediumAttack;
-                case 2: return FighterStateId.HeavyAttack;
-                default: return FighterStateId.LightAttack;
+                switch (attackIndex % 3)
+                {
+                    case 1: return FighterStateId.Crouch_Medium;
+                    case 2: return FighterStateId.Crouch_Heavy;
+                    default: return FighterStateId.Crouch_Light;
+                }
             }
-
+            else 
+            {
+                switch (attackIndex % 3)
+                {
+                    case 1: return FighterStateId.Stand_Medium;
+                    case 2: return FighterStateId.Stand_Heavy;
+                    default: return FighterStateId.Stand_Light;
+                }
+            }
         }
 
         // 投げか
@@ -466,9 +492,12 @@ namespace FightSim
                 case FighterStateId.Crouch:
                 case FighterStateId.ForwardStep:
                 case FighterStateId.BlockStun:
-                case FighterStateId.LightAttack:
-                case FighterStateId.MediumAttack:
-                case FighterStateId.HeavyAttack:
+                case FighterStateId.Stand_Light:
+                case FighterStateId.Stand_Medium:
+                case FighterStateId.Stand_Heavy:
+                case FighterStateId.Crouch_Light:
+                case FighterStateId.Crouch_Medium:
+                case FighterStateId.Crouch_Heavy:
                 case FighterStateId.SpecialAttack1:
                 case FighterStateId.ThrowAttack:
                 case FighterStateId.ThrowMiss:
@@ -488,7 +517,7 @@ namespace FightSim
             if (!crouching) return stand;
 
             int crouch = (int)AttackType.Crouch_Light + strength;
-            // しゃがみ版のデータが無ければ、立ち版を使う（CSV の移行途中でも動くように）
+            // しゃがみ版のデータが無ければ、立ち版を使う
             if (crouch < attacks.Length && attacks[crouch].IsValid) return crouch;
             return stand;
         }
@@ -500,7 +529,7 @@ namespace FightSim
             if (p.specialBindings == null) return -1;
             if (!InputUtil.Has(s.prevButtons, InputButtons.Assist)) return -1;
 
-            // 弱・中・強のどれが押されたか（強い方を優先）
+            // 弱・中・強のどれが押されたか
             int strength;
             if (s.bufHeavy > 0) strength = 2;
             else if (s.bufMedium > 0) strength = 1;
@@ -594,7 +623,7 @@ namespace FightSim
             bool wasAirborne = !s.Grounded;
             if (wasAirborne) s.velY -= p.gravity;
 
-            // 技のデータで指定されていれば、最高到達点で横移動を止めて、垂直に落ちる（昇竜など）
+            // 技のデータで指定されていれば、最高到達点で横移動を止めて、垂直に落ちる
             if (wasAirborne && s.velY <= 0 &&
                 IsGroundAttackState(s.stateId) &&
                 s.attackIndex >= 0 && s.attackIndex < attacks.Length &&
@@ -634,9 +663,12 @@ namespace FightSim
                     s.stateFrame = 0;
                     break;
 
-                case FighterStateId.LightAttack:
-                case FighterStateId.MediumAttack:
-                case FighterStateId.HeavyAttack:
+                case FighterStateId.Stand_Light:
+                case FighterStateId.Stand_Medium:
+                case FighterStateId.Stand_Heavy:
+                case FighterStateId.Crouch_Light:
+                case FighterStateId.Crouch_Medium:
+                case FighterStateId.Crouch_Heavy:
                 case FighterStateId.SpecialAttack1:
                 case FighterStateId.ThrowAttack:
                     // 昇竜など、地上技で空中に出た技。着地で横移動は止まるが、技のフレームは続く
@@ -677,6 +709,21 @@ namespace FightSim
         private int PushHeight(FighterSimState s)
         {
             return IsCrouchPose(s) ? p.crouchPushHeight : p.standPushHeight;
+        }
+
+        private int ResolveHitStop(ref FighterSimState f, InputButtons iB)
+        {
+            // このティックの開始時点でヒットストップ中か
+            bool frozen = f.hitStopFrames > 0;
+            int prevX = f.posX;
+
+            // 入力バッファ（ヒットストップ中も入力は受け付ける）
+            UpdateInput(ref f, iB, frozen);
+
+            // 状態更新と移動（ヒットストップ中は進めない）
+            if (frozen) f.hitStopFrames--; else StepFighter(ref f, iB);
+
+            return prevX;
         }
 
         private void ResolvePush()
@@ -756,7 +803,7 @@ namespace FightSim
         }
 
         // ステージ端を超えた分を押し戻す。
-        // ノックバック・ガード硬直中のファイターが壁で止められた分は、相手が後ろに下がる（壁際の押し戻し）
+        // ノックバック・ガード硬直中のファイターが壁で止められた分は、相手が後ろに下がる
         private void ClampStage()
         {
             int halfW = p.pushWidth / 2;
@@ -925,12 +972,12 @@ namespace FightSim
             if (hit0)
             {
                 if (blocked0) ApplyBlockToDefender(ref f[1], atk0, face0, crouchGuard0);
-                else ApplyHitToDefender(ref f[1], atk0, face0);
+                else ApplyHitToDefender(ref f[1], atk0, face0, f[0].attackIndex);
             }
             if (hit1)
             {
                 if (blocked1) ApplyBlockToDefender(ref f[0], atk1, face1, crouchGuard1);
-                else ApplyHitToDefender(ref f[0], atk1, face1);
+                else ApplyHitToDefender(ref f[0], atk1, face1, f[1].attackIndex);
             }
         }
 
@@ -1018,8 +1065,9 @@ namespace FightSim
             }
 
             f[attacker].attackHasHit = true;
-            f[attacker].stateId = FighterStateId.ThrowAttack;
+            f[attacker].stateId = FighterStateId.Throwing;
             f[attacker].stateFrame = 0;
+            f[attacker].throwBack = false;
             f[attacker].hitStopFrames = 0;
             f[attacker].velX = 0;
             f[attacker].velY = 0;
@@ -1061,17 +1109,36 @@ namespace FightSim
         // 投げ中
         private void ResolveThrowStates()
         {
+            // ほぼ起きないが、掴んだ相手がいない場合の保険
+            for (int a = 0; a < 2; a++)
+            {
+                if (f[a].stateId == FighterStateId.Throwing && f[1 - a].stateId != FighterStateId.Thrown)
+                    EndToNeutral(ref f[a]);
+            }
+
             for (int d = 0; d < 2; d++)
             {
                 if (f[d].stateId != FighterStateId.Thrown) continue;
 
                 int a = 1 - d;
 
-                if (f[a].stateId != FighterStateId.ThrowAttack || !f[a].attackHasHit) continue;
+                if (f[a].stateId != FighterStateId.Throwing) continue;
 
-                if (f[d].bufThrow > 0) BeginThrowEsc();
-                else if (f[d].stateFrame >= p.throwTechFrames) FinishThrow(a, d);
-
+                if (f[d].bufThrow > 0 && f[d].stateFrame <= p.throwTechFrames)
+                {
+                    BeginThrowEsc();
+                }
+                else
+                {
+                    if (f[d].stateFrame == Math.Max(1, p.throwTechFrames))
+                    {
+                        f[a].throwBack = IsBackInput(f[a]);
+                    }
+                    if (f[d].stateFrame >= Math.Max(p.throwTechFrames, p.throwMotionFrames))
+                    {
+                        FinishThrow(a, d);
+                    }
+                }
                 return;
             }
         }
@@ -1080,23 +1147,25 @@ namespace FightSim
         private void FinishThrow(int attacker, int defender)
         {
             AttackFrameData atk = attacks[f[attacker].attackIndex];
+            int attackIndex = f[attacker].attackIndex;
             bool knockBackToRight = f[attacker].facingRight;
 
             RecordHit(defender, false, GuardResult.FailUnblockable, f[attacker].attackIndex);
 
             // 成立の瞬間に後ろが入っていれば位置入れ替え
-            if (IsBackInput(f[attacker]))
+            if (f[attacker].throwBack)
             {
                 int tmp = f[attacker].posX;
                 f[attacker].posX = f[defender].posX;
                 f[defender].posX = tmp;
                 knockBackToRight = !knockBackToRight;
             }
+            f[attacker].throwBack = false;
 
             EndToNeutral(ref f[attacker]);
             f[attacker].hitStopFrames = Math.Max(f[attacker].hitStopFrames, atk.hitStop);
 
-            ApplyHitToDefender(ref f[defender], atk, knockBackToRight);
+            ApplyHitToDefender(ref f[defender], atk, knockBackToRight, attackIndex);
         }
 
         // 後ろ入力が入っているかどうか
@@ -1106,12 +1175,21 @@ namespace FightSim
             return numpad == 1 || numpad == 4 || numpad == 7;
         }
 
-        private void ApplyHitToDefender(ref FighterSimState d, AttackFrameData atk, bool attackerFacingRight)
+        private void ApplyHitToDefender(ref FighterSimState d, AttackFrameData atk, bool attackerFacingRight, int attackIndex)
         {
             // 被弾時、空中にいたか
             bool hitInAir = !d.Grounded;
 
-            d.health -= atk.damage;
+            // コンボ補正
+            bool first = d.comboCount == 0;
+            int scale = first ? 100 : d.comboScale;
+            int effective = IsSpecialMove(attackIndex) ? Math.Max(scale, p.specialMinScale) : scale;
+            int dmg = atk.damage * effective / 100;
+            if (atk.damage > 0 && dmg < 1) dmg = 1;
+            int starter = atk.comboStarterScale > 0 ? atk.comboStarterScale : p.comboStarterDefault;
+            d.comboScale = Math.Max(p.comboMinScale, scale - (first ? starter : p.comboStep));
+
+            d.health -= dmg;
             if (d.health < 0) d.health = 0;
 
             d.attackIndex = -1;
@@ -1164,6 +1242,7 @@ namespace FightSim
 
             d.hitStopFrames = Math.Max(d.hitStopFrames, atk.hitStop);
             d.hitStunFrames = atk.blockStun;
+            d.blockStartFrame = frame;
             d.guardCrouch = crouching;
             d.stateId = (d.health <= 0) ? FighterStateId.KO : FighterStateId.BlockStun;
             d.stateFrame = 0;
