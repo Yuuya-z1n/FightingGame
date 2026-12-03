@@ -200,14 +200,13 @@ namespace FightSim
                     if (s.stateFrame >= p.backStepFrames) EndToNeutral(ref s);
                     break;
 
-                case FighterStateId.HitStun:
+                case FighterStateId.Stand_HitStun_High:
+                case FighterStateId.Stand_HitStun_Low:
+                case FighterStateId.Crouch_HitStun_High:
+                case FighterStateId.Crouch_HitStun_Low:
                 case FighterStateId.BlockStun:
                     // ダウン確定の空中被弾は着地まで硬直が解けない
-                    if (s.stateId == FighterStateId.HitStun && s.knockdown) break;
-                    if (s.stateFrame >= s.hitStunFrames)
-                    {
-                        EndToNeutral(ref s);
-                    }
+                    if (IsHitStun(s.stateId) && s.knockdown) break;
                     break;
 
                 case FighterStateId.Down:
@@ -256,7 +255,10 @@ namespace FightSim
                     if (s.Grounded) s.velX = MoveToward(s.velX, 0, p.hitStunGroundFriction);
                     break;
 
-                case FighterStateId.HitStun:
+                case FighterStateId.Stand_HitStun_High:
+                case FighterStateId.Stand_HitStun_Low:
+                case FighterStateId.Crouch_HitStun_High:
+                case FighterStateId.Crouch_HitStun_Low:
                 case FighterStateId.KO:
                 case FighterStateId.Down:
                 case FighterStateId.WakeUp:
@@ -674,8 +676,11 @@ namespace FightSim
                     // 昇竜など、地上技で空中に出た技。着地で横移動は止まるが、技のフレームは続く
                     s.velX = 0;
                     break;
-            
-                case FighterStateId.HitStun:
+
+                case FighterStateId.Stand_HitStun_High:
+                case FighterStateId.Stand_HitStun_Low:
+                case FighterStateId.Crouch_HitStun_High:
+                case FighterStateId.Crouch_HitStun_Low:
                     // ダウン確定であれば着地でダウン移項
                     if (s.knockdown)
                     {
@@ -701,9 +706,29 @@ namespace FightSim
                    (IsGroundAttackState(s.stateId) && IsCrouchAttack(s.attackIndex));
         }
 
+        private static bool IsHitStun(FighterStateId id)
+        {
+            return id == FighterStateId.Stand_HitStun_High ||
+                   id == FighterStateId.Stand_HitStun_Low ||
+                   id == FighterStateId.Crouch_HitStun_High ||
+                   id == FighterStateId.Crouch_HitStun_Low;
+        } 
+
+        private static bool IsCrouchHitStun(FighterStateId id)
+        {
+            return id == FighterStateId.Crouch_HitStun_High ||
+                   id == FighterStateId.Crouch_HitStun_Low;
+        }
+
+        private static FighterStateId HitStunState(bool crouching, bool low)
+        {
+            if (crouching) return low ? FighterStateId.Crouch_HitStun_Low : FighterStateId.Crouch_HitStun_High;
+            return low ? FighterStateId.Stand_HitStun_Low : FighterStateId.Stand_HitStun_High;
+        }
+
         private static bool IsStunned(FighterSimState s)
         {
-            return s.stateId == FighterStateId.HitStun || s.stateId == FighterStateId.BlockStun;
+            return IsHitStun(s.stateId) || s.stateId == FighterStateId.BlockStun;
         }
 
         private int PushHeight(FighterSimState s)
@@ -972,12 +997,12 @@ namespace FightSim
             if (hit0)
             {
                 if (blocked0) ApplyBlockToDefender(ref f[1], atk0, face0, crouchGuard0);
-                else ApplyHitToDefender(ref f[1], atk0, face0, f[0].attackIndex);
+                else ApplyHitToDefender(ref f[1], atk0, face0, f[0].attackIndex, EffectiveLevel(0, atk0));
             }
             if (hit1)
             {
                 if (blocked1) ApplyBlockToDefender(ref f[0], atk1, face1, crouchGuard1);
-                else ApplyHitToDefender(ref f[0], atk1, face1, f[1].attackIndex);
+                else ApplyHitToDefender(ref f[0], atk1, face1, f[1].attackIndex, EffectiveLevel(1, atk1));
             }
         }
 
@@ -1165,7 +1190,7 @@ namespace FightSim
             EndToNeutral(ref f[attacker]);
             f[attacker].hitStopFrames = Math.Max(f[attacker].hitStopFrames, atk.hitStop);
 
-            ApplyHitToDefender(ref f[defender], atk, knockBackToRight, attackIndex);
+            ApplyHitToDefender(ref f[defender], atk, knockBackToRight, attackIndex, GuardType.Unblockable);
         }
 
         // 後ろ入力が入っているかどうか
@@ -1175,10 +1200,14 @@ namespace FightSim
             return numpad == 1 || numpad == 4 || numpad == 7;
         }
 
-        private void ApplyHitToDefender(ref FighterSimState d, AttackFrameData atk, bool attackerFacingRight, int attackIndex)
+        private void ApplyHitToDefender(ref FighterSimState d, AttackFrameData atk, bool attackerFacingRight, int attackIndex, GuardType level)
         {
             // 被弾時、空中にいたか
             bool hitInAir = !d.Grounded;
+
+            // 食らいモーション
+            bool crouching = !hitInAir && atk.knockbackY <= 0 && (IsCrouchPose(d) || IsCrouchHitStun(d.stateId));
+            FighterStateId hitState = HitStunState(crouching, level == GuardType.Low);
 
             // コンボ補正
             bool first = d.comboCount == 0;
@@ -1209,7 +1238,7 @@ namespace FightSim
 
             if (hitInAir) d.knockdown = true;
 
-            d.stateId = (d.health <= 0) ? FighterStateId.KO : FighterStateId.HitStun;
+            d.stateId = (d.health <= 0) ? FighterStateId.KO : hitState;
             d.stateFrame = 0;
 
             if (d.health <= 0)
