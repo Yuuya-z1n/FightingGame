@@ -124,9 +124,11 @@ namespace FightSim
 
         AirAttack,  // 空中攻撃
         AirHit,     // 空中食らい
-        HitStun,    // 食らい硬直
-        Stand_HitStun,
-        Crouch_HitStun,
+        Stand_HitStun_High,
+        Stand_HitStun_Low,
+        Crouch_HitStun_High,
+        Crouch_HitStun_Low,
+
         BlockStun,  // ガード硬直
 
         Down,       // (KO使いまわしのモーション予定

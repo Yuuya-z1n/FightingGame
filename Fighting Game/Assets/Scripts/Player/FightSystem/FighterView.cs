@@ -246,8 +246,24 @@ public class FighterView : MonoBehaviour
                 AnimationChanger("BackStep");
                 break;
 
-            case FighterStateId.HitStun:
-                AnimationChanger("HitStun");
+            // 食らいモーション　立ち下段食らい
+            case FighterStateId.Stand_HitStun_Low:
+                AnimationChanger("Stand_HitStun_Low");
+                break;
+
+            // 食らいモーション　立ち上段食らい
+            case FighterStateId.Stand_HitStun_High:
+                AnimationChanger("Stand_HitStun_High");
+                break;
+
+            // 食らいモーション　しゃがみ下段食らい
+            case FighterStateId.Crouch_HitStun_Low:
+                AnimationChanger("Crouch_HitStun_Low");
+                break;
+
+            // 食らいモーション　しゃがみ上段食らい
+            case FighterStateId.Crouch_HitStun_High:
+                AnimationChanger("Crouch_HitStun_High");
                 break;
 
             // 勝利ポーズ
