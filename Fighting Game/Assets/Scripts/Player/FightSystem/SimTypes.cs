@@ -326,6 +326,7 @@ namespace FightSim
 
         public int hitStopFrames; // 残りヒットストップ（この間は状態が進まない）
         public int hitStunFrames; // ヒットスタン / ガード硬直の長さ
+        public int blockStartFrame; // ガード成立時の対戦フレーム
         public bool guardCrouch;  // ガード硬直中の姿勢（true = しゃがみ）
         public int health;
         public int comboCount;    // 今のコンボで受けたヒット数

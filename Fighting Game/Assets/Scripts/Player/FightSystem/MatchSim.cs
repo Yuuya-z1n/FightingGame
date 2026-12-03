@@ -44,6 +44,14 @@ namespace FightSim
         {
             return f[i];
         }
+        // フレームメーター用：攻撃データを取得
+        public AttackFrameData GetAttackData(int attackIndex)
+        {
+            if (attackIndex < 0 || attackIndex >= attacks.Length)
+                return new AttackFrameData();
+
+            return attacks[attackIndex];
+        }
 
         public void Reset()
         {
@@ -1263,6 +1271,7 @@ namespace FightSim
 
             d.hitStopFrames = Math.Max(d.hitStopFrames, atk.hitStop);
             d.hitStunFrames = atk.blockStun;
+            d.blockStartFrame = frame;
             d.guardCrouch = crouching;
             d.stateId = (d.health <= 0) ? FighterStateId.KO : FighterStateId.BlockStun;
             d.stateFrame = 0;

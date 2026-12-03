@@ -63,6 +63,7 @@ public class SpecialCustom : MonoBehaviour
     [SerializeField] InputActionReference nextAttackAction;
     [SerializeField] InputActionReference navigateAction;
     [SerializeField] InputActionReference decideAction;
+    [SerializeField] InputActionReference cancelAction; // B（解除）
 
     [Header("キーボード")]
     [SerializeField] bool enableKeyboard = true;
@@ -86,6 +87,10 @@ public class SpecialCustom : MonoBehaviour
         { 1, 1, 1 },
         { 1, 1, 1 }
     };
+    // 各必殺技・各項目の確定状態
+    readonly bool[,] confirmed = new bool[3, 3];
+    readonly int[,] confirmationOrder = new int[3, 3];
+    readonly int[] confirmationCounters = new int[3];
 
     int lastX;
     int lastY;
@@ -126,6 +131,7 @@ public class SpecialCustom : MonoBehaviour
         Enable(nextAttackAction);
         Enable(navigateAction);
         Enable(decideAction);
+        Enable(cancelAction);
 
         kbPrev?.Enable();
         kbNext?.Enable();
@@ -206,6 +212,8 @@ public class SpecialCustom : MonoBehaviour
 
         if (Pressed(decideAction, kbDecide))
             Decide();
+        if (Pressed(cancelAction, null))
+            CancelLastConfirmed();
     }
 
     static bool Pressed(
@@ -248,24 +256,55 @@ public class SpecialCustom : MonoBehaviour
     }
 
     void ChangeValue(int direction)
+{
+    if (confirmed[attackIndex, rowIndex])
+        return;
+
+    ButtonRow row = CurrentRow;
+
+    if (row == null ||
+        row.buttons == null ||
+        row.buttons.Length == 0)
+        return;
+
+    int count = row.buttons.Length;
+    int startIndex = valueIndex[attackIndex, rowIndex];
+
+    for (int step = 1; step <= count; step++)
     {
-        ButtonRow row = CurrentRow;
+        int nextIndex =
+            (startIndex + direction * step + count * 2) % count;
 
-        if (row == null ||
-            row.buttons == null ||
-            row.buttons.Length == 0)
-            return;
+        if (!CanSelectValue(attackIndex, rowIndex, nextIndex))
+            continue;
 
-        int count = row.buttons.Length;
-
-        valueIndex[attackIndex, rowIndex] =
-            (valueIndex[attackIndex, rowIndex] + direction + count)
-            % count;
+        valueIndex[attackIndex, rowIndex] = nextIndex;
 
         RefreshColors();
         SelectCurrentButton();
+        return;
     }
+}
+    bool CanSelectValue(int attack, int row, int candidateIndex)
+    {
+        int total = candidateIndex + 1;
 
+        for (int r = 0; r < 3; r++)
+        {
+            if (r == row) continue;
+
+            if (confirmed[attack, r])
+            {
+                total += valueIndex[attack, r] + 1;
+            }
+            else
+            {
+                total += 1;
+            }
+        }
+
+        return total <= 6;
+    }
     ButtonRow CurrentRow
     {
         get
@@ -378,20 +417,81 @@ public class SpecialCustom : MonoBehaviour
         return index;
     }
 
+    public bool IsAllConfirmed()
+    {
+        for (int a = 0; a < 3; a++)
+        {
+            for (int r = 0; r < 3; r++)
+            {
+                if (!confirmed[a, r])
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
     void Decide()
     {
+        if (confirmed[attackIndex, rowIndex])
+            return;
+
+        if (!CanSelectValue(
+            attackIndex,
+            rowIndex,
+            valueIndex[attackIndex, rowIndex]))
+            return;
+
+        confirmed[attackIndex, rowIndex] = true;
+        confirmationCounters[attackIndex]++;
+
+        confirmationOrder[attackIndex, rowIndex] =
+            confirmationCounters[attackIndex];
+
         string[] rowNames =
         {
-            "ダメージ",
-            "発生",
-            "硬直"
-        };
+        "ダメージ",
+        "発生",
+        "硬直"
+    };
 
         Debug.Log(
             $"必殺技：{specialAttacks[attackIndex].label} / " +
             $"項目：{rowNames[rowIndex]} / " +
             $"値：{GetValue(attackIndex, rowIndex)}"
         );
+
+        RefreshColors();
+        SelectCurrentButton();
+    }
+
+    void CancelLastConfirmed()
+    {
+        int lastRow = -1;
+        int lastOrder = 0;
+
+        for (int r = 0; r < 3; r++)
+        {
+            if (!confirmed[attackIndex, r])
+                continue;
+
+            if (confirmationOrder[attackIndex, r] > lastOrder)
+            {
+                lastOrder = confirmationOrder[attackIndex, r];
+                lastRow = r;
+            }
+        }
+
+        if (lastRow == -1)
+            return;
+
+        confirmed[attackIndex, lastRow] = false;
+        confirmationOrder[attackIndex, lastRow] = 0;
+
+        RefreshColors();
+        SelectCurrentButton();
+
+        Debug.Log("最後に決定した項目を解除しました");
     }
 
     void UpdateSelectionArrow()
