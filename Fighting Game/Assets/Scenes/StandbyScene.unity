@@ -2584,12 +2584,17 @@ MonoBehaviour:
     throwTechFrames: 6
     throwEscFrames: 30
     throwEscPushSpeed: 120
+    throwMotionFrames: 40
     stepInputFrames: 19
     forwardStepSpeed: 130
     forwardStepFrames: 23
     backStepSpeed: 110
     backStepFrames: 16
     inputBufferFrames: 6
+    comboStarterDefault: 10
+    comboStep: 10
+    comboMinScale: 20
+    specialMinScale: 30
     allowSpecialCancel: 1
     specialBindings:
     - direction: 6
