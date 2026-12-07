@@ -70,7 +70,7 @@ public class SaveAttackCustom : MonoBehaviour
 
         foreach (string key in attackDataDictionary.Keys)
         {
-            Debug.Log($"辞書に登録されている攻撃名: [{key}]");
+            //Debug.Log($"辞書に登録されている攻撃名: [{key}]");
         }
     }
 
