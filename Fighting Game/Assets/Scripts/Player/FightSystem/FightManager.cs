@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using FightSim;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// 対戦の進行役。
@@ -14,9 +15,11 @@ public class FightManager : MonoBehaviour
     [Header("キャラクター")]
     [SerializeField] private FighterView view1;
     [SerializeField] private FighterView view2;
-
-    [Header("攻撃データ StreemingAssets内のcsv")]
-    [SerializeField] private string csvResourceName;
+    [Header("攻撃データ Resources/Player内部のcsv")]
+    [FormerlySerializedAs("csvResourceName")]
+    [SerializeField] private string csvResourceName1P = "test";
+    [Tooltip("空だったら1Pと同じcsv")]
+    [SerializeField] private string csvResourceName2P = "test2";
 
     [Header("シミュレーション設定（位置の単位: 1000 = 1ワールド単位）")]
     [SerializeField] private FighterParams fighterParams = new FighterParams();
@@ -51,8 +54,10 @@ public class FightManager : MonoBehaviour
     private void Awake()
     {
         ValidateSpecialBindings();
-        AttackFrameData[] attacks = LoadAttackTable();
-        sim = new MatchSim(fighterParams, attacks);
+        AttackFrameData[] attacks1P = LoadAttackTable(csvResourceName1P);
+        bool sameCsv = string.IsNullOrEmpty(csvResourceName2P) || csvResourceName2P == csvResourceName1P;
+        AttackFrameData[] attacks2P = sameCsv ? attacks1P : LoadAttackTable(csvResourceName2P);
+        sim = new MatchSim(fighterParams, attacks1P, attacks2P);
         round = new RoundSim(sim, roundParams);
         input1 = new LocalInputSource(0);
         input2 = new LocalInputSource(1);
@@ -83,10 +88,10 @@ public class FightManager : MonoBehaviour
     }
 
     // CSV から、AttackType の値をインデックスにした技データの配列を作る
-    private AttackFrameData[] LoadAttackTable()
+    private AttackFrameData[] LoadAttackTable(string csvName)
     {
         var table = new AttackFrameData[Enum.GetValues(typeof(AttackType)).Length];
-        var db = AttackDataLoader.LoadAttackDataFromCSV(csvResourceName);
+        var db = AttackDataLoader.LoadAttackDataFromCSV(csvName);
 
         foreach (AttackType type in Enum.GetValues(typeof(AttackType)))
         {
@@ -97,7 +102,7 @@ public class FightManager : MonoBehaviour
             }
             else
             {
-                Debug.LogWarning($"CSV に {type} のデータがありません。この技は出ません。");
+                Debug.LogWarning($"CSV {csvName} に {type} のデータがありません。この技は出ません。");
             }
         }
         return table;
