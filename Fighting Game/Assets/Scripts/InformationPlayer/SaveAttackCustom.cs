@@ -24,7 +24,7 @@ public class SaveAttackCustom : MonoBehaviour
     private bool saveCompleted = false;
     private Dictionary<string, AttackData> attackDataDictionary;
 
-    private const string ProjectFolderName = "Fighting Game";
+    //private const string ProjectFolderName = "Fighting Game";
     private const string CsvFolderName = "Assets/Resources/Player/";
     private const string CsvFileName = "test.csv";
 
@@ -81,9 +81,7 @@ public class SaveAttackCustom : MonoBehaviour
         );
 
         return Path.Combine(
-            desktopPath,
-            "卒業研究",
-            ProjectFolderName,
+           // ProjectFolderName,
             CsvFolderName,
             CsvFileName
         );

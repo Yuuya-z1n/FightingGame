@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Photon/FusionMenu/FusionSampleMenu.unity
     guid: 74c3b330900a03442806ce69f1fe5955
   - enabled: 1
+    path: Assets/Scenes/Title.unity
+    guid: cce5488655294d94a88f0f8d04a589b1
+  - enabled: 1
     path: Assets/Scenes/AttackCustom.unity
     guid: 079c41cc5608b014c81eeade3d8bbb7e
   - enabled: 1

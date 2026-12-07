@@ -4565,7 +4565,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0.0000019073486}
+  m_AnchoredPosition: {x: 0, y: -0.0000019073486}
   m_SizeDelta: {x: 0, y: 28}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &3146375834046625013
@@ -6054,13 +6054,13 @@ MonoBehaviour:
       - {fileID: 8179201319698995476}
       - {fileID: 3114049366439841634}
       - {fileID: 3195520030471372435}
-      optionValues: 050000000600000007000000
+      optionValues: 070000000600000005000000
     recovery:
       buttons:
       - {fileID: 1241408796778204768}
       - {fileID: 5742888233379122232}
       - {fileID: 7629420071493575235}
-      optionValues: 2c0000003200000038000000
+      optionValues: 38000000320000002c000000
     specialAttacsDuration: 8
     damageLabel: {fileID: 3855941409304454462}
     startupLabel: {fileID: 6461422213775147918}
@@ -11014,7 +11014,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 3669429273919229653}
   m_HandleRect: {fileID: 1992174541816377499}
   m_Direction: 2
-  m_Value: 0
+  m_Value: 1
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -14305,13 +14305,13 @@ MonoBehaviour:
       - {fileID: 817687728399344932}
       - {fileID: 7672557365177678768}
       - {fileID: 4735381911932057491}
-      optionValues: 030000000400000005000000
+      optionValues: 050000000400000003000000
     recovery:
       buttons:
       - {fileID: 9038162527886988845}
       - {fileID: 2278772588569632817}
       - {fileID: 6492060164062706669}
-      optionValues: 08000000090000000a000000
+      optionValues: 0a0000000900000008000000
     damageLabel: {fileID: 5833974395841550537}
     startupLabel: {fileID: 5086912550997108267}
     recoveryLabel: {fileID: 6086262543681467195}
@@ -14327,13 +14327,13 @@ MonoBehaviour:
       - {fileID: 6076906047317220647}
       - {fileID: 6290148677360892362}
       - {fileID: 3642253790250707266}
-      optionValues: 06000000080000000a000000
+      optionValues: 0a0000000800000006000000
     recovery:
       buttons:
       - {fileID: 9017588355792559778}
       - {fileID: 864691439756131838}
       - {fileID: 1276817129448262401}
-      optionValues: 0d0000000f00000013000000
+      optionValues: 130000000f0000000d000000
     damageLabel: {fileID: 321188144094691264}
     startupLabel: {fileID: 4433300699085329157}
     recoveryLabel: {fileID: 7528264626277289022}
@@ -14349,13 +14349,13 @@ MonoBehaviour:
       - {fileID: 7706564782825255767}
       - {fileID: 6469286005517473523}
       - {fileID: 6143590318910100403}
-      optionValues: 080000000b0000000e000000
+      optionValues: 0e0000000b00000008000000
     recovery:
       buttons:
       - {fileID: 179825379755533890}
       - {fileID: 4790217357867308526}
       - {fileID: 2449055069070645814}
-      optionValues: 100000001300000016000000
+      optionValues: 160000001300000010000000
     damageLabel: {fileID: 3747291110362860145}
     startupLabel: {fileID: 8020481357977932958}
     recoveryLabel: {fileID: 8387024191799283940}
