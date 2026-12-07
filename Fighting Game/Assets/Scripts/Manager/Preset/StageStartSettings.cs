@@ -5,6 +5,5 @@ public static class StageStartSettings
         Preset,
         AttackCustom
     }
-
     public static StartPanel SelectedPanel;
 }

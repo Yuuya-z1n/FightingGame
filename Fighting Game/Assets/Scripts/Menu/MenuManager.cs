@@ -83,18 +83,33 @@ public class MenuManager : MonoBehaviour
             return menuPanel != null && menuPanel.activeSelf;
         }
     }
+
     void Update()
     {
- 
-
         // Menuボタンでメニューを開閉
         if (Pressed(menuAction))
         {
-            //Debug.Log("Menuボタンが押されました");
             ToggleMenu();
         }
 
-        // AttackCustom画面が開いている場合はMenuManagerのB処理を行わない
+        // Menuが1つでも開いていればゲームを停止
+        if (IsAnyMenuOpen())
+        {
+            if (Time.timeScale != 0f)
+            {
+                previousTimeScale = Time.timeScale;
+                Time.timeScale = 0f;
+            }
+        }
+        else
+        {
+            if (Time.timeScale == 0f)
+            {
+                ResumeGameTime();
+            }
+        }
+
+        // AttackCustom画面が開いている場合はMenuManagerの操作を行わない
         if (attackCustomPanel != null &&
             attackCustomPanel.activeInHierarchy)
         {
@@ -104,21 +119,19 @@ public class MenuManager : MonoBehaviour
         // Bボタンで親Menuに戻る
         if (Pressed(backAction))
         {
-            // Menuが閉じている場合は何もしない
             if (menuPanel == null || !menuPanel.activeSelf)
                 return;
 
-            // 子メニューが開いている場合だけ閉じる
             CloseActiveChildMenu();
-
             return;
         }
+
         if (IsChildMenuOpen()) return;
 
         // メニューが閉じている場合は操作しない
-        if (menuPanel == null || !menuPanel.activeSelf)return;
+        if (menuPanel == null || !menuPanel.activeSelf) return;
 
-        // ゲームパッドから十字キー入力を直接取得
+        // ゲームパッドの十字キー入力
         Vector2 input = Vector2.zero;
 
         if (Gamepad.current != null)
@@ -126,24 +139,19 @@ public class MenuManager : MonoBehaviour
             input = Gamepad.current.dpad.ReadValue();
         }
 
-
-        // 上下の入力を判定
         int y = input.y > 0.5f ? 1 :
                 input.y < -0.5f ? -1 : 0;
 
-        // 押した瞬間に1回だけ選択を移動
         if (y != 0 && y != lastY)
         {
             MoveSelection(-y);
-            //Debug.Log("選択中の項目番号: " + selectedIndex);
         }
 
         lastY = y;
 
-        // Aボタンで選択した項目を決定
+        // Aボタンで決定
         if (Pressed(decideAction))
         {
-      //      Debug.Log($"Menu Active: {menuPanel.activeSelf}, " +$"Action Enabled: {decideAction.action.enabled}");
             Decide();
         }
     }
@@ -209,6 +217,25 @@ public class MenuManager : MonoBehaviour
             }
         }
     }
+
+    // 親Menu・子Menuのどれかが開いているか
+    bool IsAnyMenuOpen()
+    {
+        if (menuPanel != null && menuPanel.activeInHierarchy)
+            return true;
+
+        if (IsChildMenuOpen())
+            return true;
+
+        foreach (IChildMenu menu in childMenus)
+        {
+            if (menu != null && menu.IsOpen)
+                return true;
+        }
+
+        return false;
+    }
+
     void MoveSelection(int direction)
     {
         if (menuButtons == null || menuButtons.Length == 0)
