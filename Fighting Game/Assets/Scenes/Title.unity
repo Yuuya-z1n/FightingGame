@@ -580,6 +580,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1007780442}
   - component: {fileID: 1007780441}
+  - component: {fileID: 1007780443}
   m_Layer: 0
   m_Name: TitleManager
   m_TagString: Untagged
@@ -625,6 +626,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1007780443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1007780440}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cca16beb127f4b943bc615fc97e5e249, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  presetPanel: {fileID: 4481666119302563548, guid: e624a213a0372d84786ffdcb972e4731, type: 3}
+  attackCustomPanel: {fileID: 6010002599956381827, guid: d195ad3b5a2bf434d993d378a5988a2e, type: 3}
 --- !u!1 &1090946959
 GameObject:
   m_ObjectHideFlags: 0

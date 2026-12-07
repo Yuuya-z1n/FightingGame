@@ -151,7 +151,16 @@ public class TitleManager : MonoBehaviour
             return;
 
         Debug.Log("Aボタンで決定：" + item.button.name);
-
+        if (item.button.name == "PresetCustomButton")
+        {
+            StageStartSettings.SelectedPanel =
+                StageStartSettings.StartPanel.Preset;
+        }
+        else if (item.button.name == "AttackCustomButton")
+        {
+            StageStartSettings.SelectedPanel =
+                StageStartSettings.StartPanel.AttackCustom;
+        }
         item.button.onClick.Invoke();
     }
     // シーンを切り替える
