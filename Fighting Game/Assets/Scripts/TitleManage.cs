@@ -155,11 +155,15 @@ public class TitleManager : MonoBehaviour
         {
             StageStartSettings.SelectedPanel =
                 StageStartSettings.StartPanel.Preset;
+
+            Debug.Log("選択Panel：Preset");
         }
         else if (item.button.name == "AttackCustomButton")
         {
             StageStartSettings.SelectedPanel =
                 StageStartSettings.StartPanel.AttackCustom;
+
+            Debug.Log("選択Panel：AttackCustom");
         }
         item.button.onClick.Invoke();
     }
