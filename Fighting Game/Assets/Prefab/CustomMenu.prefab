@@ -2566,11 +2566,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d3f53cdc59e45f4da7d660e67216022, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackCustum: {fileID: 8288534852400587299}
+  menuManager: {fileID: 0}
+  attackCustom: {fileID: 0}
   specialMove: {fileID: 8187927882858034956}
   normalAttackPage: {fileID: 1717085715951191502}
   specialAttackPage: {fileID: 7956773589005770683}
   decidebuttonAction: {fileID: -4961737670228153818, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
+  cancelbuttonAction: {fileID: 0}
 --- !u!1 &3228275400587207692
 GameObject:
   m_ObjectHideFlags: 0
@@ -3849,9 +3851,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d5c0898cd4efa84f80d2bea3aaf1d4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  normalAttackPage: {fileID: 1717085715951191502}
-  specialAttackPage: {fileID: 7956773589005770683}
-  pageIndex: 0
+  selectionArrow: {fileID: 0}
+  arrowOffset: {x: -50, y: 0}
   attacks:
   - label: "\u5C0F\u653B\u6483"
     damage:
@@ -3872,6 +3873,9 @@ MonoBehaviour:
       - {fileID: 3284461587264095606}
       - {fileID: 8530235630702233855}
       optionValues: 08000000090000000a000000
+    damageLabel: {fileID: 0}
+    startupLabel: {fileID: 0}
+    recoveryLabel: {fileID: 0}
   - label: "\u4E2D\u653B\u6483"
     damage:
       buttons:
@@ -3891,6 +3895,9 @@ MonoBehaviour:
       - {fileID: 126798126341975686}
       - {fileID: 3912131536407063579}
       optionValues: 0d0000000f00000013000000
+    damageLabel: {fileID: 0}
+    startupLabel: {fileID: 0}
+    recoveryLabel: {fileID: 0}
   - label: "\u5927\u653B\u6483"
     damage:
       buttons:
@@ -3910,17 +3917,18 @@ MonoBehaviour:
       - {fileID: 2475835509149925722}
       - {fileID: 8192673290434408878}
       optionValues: 100000001300000016000000
+    damageLabel: {fileID: 0}
+    startupLabel: {fileID: 0}
+    recoveryLabel: {fileID: 0}
   smallAttackDuration: 2
   mediumAttackDuration: 3
   largeAttackDuration: 4
   prevAttackAction: {fileID: -422802839862224506, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
   nextAttackAction: {fileID: -6143870010954141173, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
-  prevPageAction: {fileID: 6016675190855059857, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
-  nextPageAction: {fileID: 3006169553275732196, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
   navigateAction: {fileID: 1903732727725527103, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
   decideAction: {fileID: 1615782176854435058, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
+  cancelAction: {fileID: 0}
   enableKeyboard: 1
-  selectedColor: {r: 1, g: 0, b: 0, a: 1}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   attackIndex: 0
   rowIndex: 1
@@ -3928,6 +3936,7 @@ MonoBehaviour:
   - {fileID: 1781751664382661270}
   - {fileID: 6123632884093737424}
   - {fileID: 2539666197537008836}
+  selectedColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!1 &4490408849356450025
 GameObject:
   m_ObjectHideFlags: 0
@@ -5246,7 +5255,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &175283269589333003
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6710,6 +6719,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a0d770262d1c594bacd9ecc6bc5c6bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  selectionArrow: {fileID: 0}
+  arrowOffset: {x: -50, y: 0}
+  closeButton: {fileID: 0}
   specialAttacks:
   - label: "\u5FC5\u6BBA\u62801"
     damage:
@@ -6731,12 +6743,14 @@ MonoBehaviour:
       - {fileID: 3448695719325167080}
       optionValues: 150000001e00000022000000
     specialAttacsDuration: 8
+    damageLabel: {fileID: 0}
+    startupLabel: {fileID: 0}
+    recoveryLabel: {fileID: 0}
   prevAttackAction: {fileID: -422802839862224506, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
   nextAttackAction: {fileID: -6143870010954141173, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
-  prevPageAction: {fileID: 6016675190855059857, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
-  nextPageAction: {fileID: 3006169553275732196, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
   navigateAction: {fileID: 1903732727725527103, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
   decideAction: {fileID: 1615782176854435058, guid: a8c4a2c4783eee84587c9c22893a840a, type: 3}
+  cancelAction: {fileID: 0}
   enableKeyboard: 1
   selectedColor: {r: 1, g: 0, b: 0, a: 1}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
