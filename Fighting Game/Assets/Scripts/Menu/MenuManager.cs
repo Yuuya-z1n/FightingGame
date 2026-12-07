@@ -23,6 +23,7 @@ public class MenuManager : MonoBehaviour
     [Header("選択色")]
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color selectedColor = Color.yellow;
+    private float previousTimeScale = 1f;
 
     public bool openMenu;
 
@@ -102,28 +103,16 @@ public class MenuManager : MonoBehaviour
 
         // Bボタンで親Menuに戻る
         if (Pressed(backAction))
-        { 
-            // 子メニューが開いていれば、最初の1つを閉じる
-            if (CloseActiveChildMenu())
-            {
-                Debug.Log("Bボタン：子メニューを閉じました");
+        {
+            // Menuが閉じている場合は何もしない
+            if (menuPanel == null || !menuPanel.activeSelf)
                 return;
-            }
 
-            // 子メニューが開いていなければ、親Menuを表示する
-            if (menuPanel != null)
-            {
-                menuPanel.SetActive(true);
-                openMenu = true;
-
-                RefreshSelection();
-
-                Debug.Log("Bボタン：Menuに戻りました");
-            }
+            // 子メニューが開いている場合だけ閉じる
+            CloseActiveChildMenu();
 
             return;
         }
-
         if (IsChildMenuOpen()) return;
 
         // メニューが閉じている場合は操作しない
@@ -174,6 +163,12 @@ public class MenuManager : MonoBehaviour
 
         if (isOpening)
         {
+            // Menuを開く前の時間倍率を保存
+            previousTimeScale = Time.timeScale;
+
+            // ゲームを停止
+            Time.timeScale = 0f;
+
             // Menuボタンから開いた場合、子メニューをすべて閉じる
             CloseAllChildMenus();
 
@@ -189,6 +184,8 @@ public class MenuManager : MonoBehaviour
         {
             menuPanel.SetActive(false);
             openMenu = false;
+
+            ResumeGameTime();
         }
     }
     void CloseAllChildMenus()
@@ -275,6 +272,13 @@ public class MenuManager : MonoBehaviour
         Debug.Log("ボタン処理を実行します: " + button.name);
         button.onClick.Invoke();
         menuPanel.SetActive(false);
+        openMenu = false;
+
+        ResumeGameTime();
+    }
+    void ResumeGameTime()
+    {
+        Time.timeScale = previousTimeScale;
     }
 
     bool IsChildMenuOpen()

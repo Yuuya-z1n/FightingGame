@@ -16,8 +16,12 @@ public class SaveAttackCustom : MonoBehaviour
     [SerializeField] GameObject specialAttackPage;
 
     [Header("Input Actions")]
-    [SerializeField] InputActionReference decidebuttonAction;
+    [SerializeField] InputActionReference decidebuttonAction; // Aボタン
+    [SerializeField] InputActionReference cancelbuttonAction; // Bボタン
 
+    private bool finalConfirmationReady = false;
+    private bool waitForReedit = false;
+    private bool saveCompleted = false;
     private Dictionary<string, AttackData> attackDataDictionary;
 
     private const string ProjectFolderName = "Fighting Game";
@@ -27,6 +31,7 @@ public class SaveAttackCustom : MonoBehaviour
     void OnEnable()
     {
         Enable(decidebuttonAction);
+        Enable(cancelbuttonAction);
     }
 
     static void Enable(InputActionReference action)
@@ -65,7 +70,7 @@ public class SaveAttackCustom : MonoBehaviour
 
         foreach (string key in attackDataDictionary.Keys)
         {
-            Debug.Log($"辞書に登録されている攻撃名: [{key}]");
+            //Debug.Log($"辞書に登録されている攻撃名: [{key}]");
         }
     }
 
@@ -158,7 +163,7 @@ public class SaveAttackCustom : MonoBehaviour
                 else
                 {
                     Debug.LogError($"攻撃データ取得失敗: {attackName}");
-                }   
+                }
             }
         }
 
@@ -202,7 +207,7 @@ public class SaveAttackCustom : MonoBehaviour
         if (attackDataDictionary.TryGetValue("Throw", out AttackData ThrowData))
         {
             // 投げ技
-            csv.AppendLine("Throw,5,2,23,1200,Throw_HitBox" +"," +
+            csv.AppendLine("Throw,5,2,23,1200,Throw_HitBox" + "," +
                 ThrowData.hitboxOffsetX + "," +
                 ThrowData.hitboxOffsetY + "," +
                 ThrowData.hitboxSizeX + "," +
@@ -294,14 +299,69 @@ public class SaveAttackCustom : MonoBehaviour
     void Update()
     {
         if (menuManager != null && menuManager.IsMenuOpen)
+            return;
+
+        if (saveCompleted)
+            return;
+
+        // 通常技と必殺技の全項目が確定しているか確認
+        bool allConfirmed =
+            attackCustom != null &&
+            specialMove != null &&
+            attackCustom.IsAllConfirmed() &&
+            specialMove.IsAllConfirmed();
+
+        // キャンセル後は、項目が再編集されるまで待つ
+        if (!finalConfirmationReady)
         {
+            if (waitForReedit)
+            {
+                if (!allConfirmed)
+                    waitForReedit = false;
+                else
+                    return;
+            }
+
+            if (allConfirmed)
+            {
+                finalConfirmationReady = true;
+
+                // 必殺技側を最終確認モードにする
+                if (specialMove != null)
+                    specialMove.EnterFinalConfirmationMode();
+
+                Debug.Log("最終確認：Aで保存、Bでキャンセル");
+            }
+
             return;
         }
 
+        // Aボタン：保存
         if (decidebuttonAction != null &&
             decidebuttonAction.action.WasPressedThisFrame())
         {
             SaveData();
+            saveCompleted = true;
+            return;
+        }
+
+        // Bボタン：キャンセルして通常技画面へ戻る
+        if (cancelbuttonAction != null &&
+            cancelbuttonAction.action.WasPressedThisFrame())
+        {
+            finalConfirmationReady = false;
+            waitForReedit = true;
+
+            if (specialMove != null)
+                specialMove.ExitFinalConfirmationMode();
+
+            if (specialAttackPage != null)
+                specialAttackPage.SetActive(false);
+
+            if (normalAttackPage != null)
+                normalAttackPage.SetActive(true);
+
+            Debug.Log("保存をキャンセルしました。通常技画面に戻ります。");
         }
     }
 }

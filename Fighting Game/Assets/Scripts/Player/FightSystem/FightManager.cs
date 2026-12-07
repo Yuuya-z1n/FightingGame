@@ -16,7 +16,7 @@ public class FightManager : MonoBehaviour
     [SerializeField] private FighterView view2;
 
     [Header("攻撃データ StreemingAssets内のcsv")]
-    [SerializeField] private string csvResourceName = "test";
+    [SerializeField] private string csvResourceName;
 
     [Header("シミュレーション設定（位置の単位: 1000 = 1ワールド単位）")]
     [SerializeField] private FighterParams fighterParams = new FighterParams();
