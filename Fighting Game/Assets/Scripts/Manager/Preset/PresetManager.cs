@@ -75,7 +75,6 @@ public class PresetManager : MonoBehaviour
     {
         if (presets == null || presets.Length == 0)
             return;
-
         Vector2 input = Vector2.zero;
 
         // ゲームパッドの十字キー

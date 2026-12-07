@@ -30,7 +30,6 @@ public class AudioManager : MonoBehaviour
         public string sceneName;
         public string bgmName;
     }
-
     [Header("AudioMixer")]
     [SerializeField] private AudioMixer audioMixer;
     [SerializeField] private AudioMixerGroup bgmGroup;

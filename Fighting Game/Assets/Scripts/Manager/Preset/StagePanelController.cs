@@ -46,7 +46,6 @@ public class StagePanelController : MonoBehaviour
 
                     parent = parent.parent;
                 }
-
              //   Debug.Log("CustomMenu activeSelf：" + attackCustomPanel.activeSelf);
               //  Debug.Log("CustomMenu activeInHierarchy：" + attackCustomPanel.activeInHierarchy);
                 break;
