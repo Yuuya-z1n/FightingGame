@@ -89,13 +89,13 @@ public class AttackCustomManager : MonoBehaviour
 
         if (Gamepad.current.leftTrigger.wasPressedThisFrame)
         {
-            Debug.Log("LT入力を検出");
+           // Debug.Log("LT入力を検出");
             PreviousPage();
         }
 
         if (Gamepad.current.rightTrigger.wasPressedThisFrame)
         {
-            Debug.Log("RT入力を検出");
+           // Debug.Log("RT入力を検出");
             NextPage();
         }
     }
@@ -124,10 +124,10 @@ public class AttackCustomManager : MonoBehaviour
     {
         if (attackPage == null || specialMovePage == null)
         {
-            Debug.LogError(
-                "AttackCustomManager：ページをInspectorで設定してください。",
-                this
-            );
+           // Debug.LogError(
+             //   "AttackCustomManager：ページをInspectorで設定してください。",
+            //    this
+          //  );
             return;
         }
 
@@ -139,10 +139,10 @@ public class AttackCustomManager : MonoBehaviour
         attackPage.SetActive(CurrentPage == 0);
         specialMovePage.SetActive(CurrentPage == 1);
 
-        Debug.Log(
-            "現在のページ：" +
-            (CurrentPage == 0 ? "通常技設定" : "必殺技設定")
-        );
+    //    Debug.Log(
+       //     "現在のページ：" +
+        //    (CurrentPage == 0 ? "通常技設定" : "必殺技設定")
+      //  );
     }
 
     // 次のページ

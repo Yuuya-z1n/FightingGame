@@ -246,6 +246,8 @@ public class AttackCustom : MonoBehaviour
     void ChangeAttack(int dir)
     {
         attackIndex = (attackIndex + dir + 3) % 3;
+
+        rowIndex = 0; // 攻撃を切り替えたら項目はダメージに戻す
         SelectCurrentButton();
     }
 
@@ -428,11 +430,11 @@ public class AttackCustom : MonoBehaviour
         confirmationOrder[attackIndex, rowIndex] =
             confirmationCounters[attackIndex];
 
-        Debug.Log(
-            $"確定：{attacks[attackIndex].label} / " +
-            $"項目：{RowNames[rowIndex]} / " +
-            $"値：{GetValue(attackIndex, rowIndex)}"
-        );
+        //Debug.Log(
+        //    $"確定：{attacks[attackIndex].label} / " +
+        //    $"項目：{RowNames[rowIndex]} / " +
+        //    $"値：{GetValue(attackIndex, rowIndex)}"
+        //);
 
         RefreshColors();
         SelectCurrentButton();
@@ -461,7 +463,7 @@ public class AttackCustom : MonoBehaviour
         confirmed[attackIndex, lastRow] = false;
         confirmationOrder[attackIndex, lastRow] = 0;
 
-        Debug.Log($"確定解除：{RowNames[lastRow]}");
+        //Debug.Log($"確定解除：{RowNames[lastRow]}");
 
         RefreshColors();
         SelectCurrentButton();

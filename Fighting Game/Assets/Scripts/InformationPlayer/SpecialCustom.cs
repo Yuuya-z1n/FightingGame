@@ -51,7 +51,11 @@ public class SpecialCustom : MonoBehaviour
     }
     [Header("選択矢印")]
     [SerializeField] RectTransform selectionArrow;
-    [SerializeField] Vector2 arrowOffset = new Vector2(-50f, 0f);
+    [SerializeField] Vector2 arrowOffset = new Vector2(-150f, 0f);
+
+    [Header("最終確認")]
+    [SerializeField] RectTransform closeButton;
+    bool finalConfirmationMode = false;
 
     [Header("必殺技の設定")]
     [SerializeField]
@@ -183,6 +187,9 @@ public class SpecialCustom : MonoBehaviour
 
     void Update()
     {
+
+        if (finalConfirmationMode)
+            return;
         if (Pressed(prevAttackAction, kbPrev))
             ChangeAttack(-1);
         else if (Pressed(nextAttackAction, kbNext))
@@ -419,13 +426,10 @@ public class SpecialCustom : MonoBehaviour
 
     public bool IsAllConfirmed()
     {
-        for (int a = 0; a < 3; a++)
+        for (int r = 0; r < 3; r++)
         {
-            for (int r = 0; r < 3; r++)
-            {
-                if (!confirmed[a, r])
-                    return false;
-            }
+            if (!confirmed[0, r])
+                return false;
         }
 
         return true;
@@ -511,5 +515,26 @@ public class SpecialCustom : MonoBehaviour
 
         selectionArrow.position =
             target.position + (Vector3)arrowOffset;
+    }
+    public void EnterFinalConfirmationMode()
+    {
+        if (closeButton == null || selectionArrow == null)
+        {
+            Debug.LogError("×ボタンまたは選択矢印が設定されていません");
+            return;
+        }
+
+        finalConfirmationMode = true;
+
+        selectionArrow.position =
+            closeButton.position + new Vector3(-50f, 0f, 0f);
+    }
+
+    public void ExitFinalConfirmationMode()
+    {
+        finalConfirmationMode = false;
+
+        RefreshColors();
+        SelectCurrentButton();
     }
 }
