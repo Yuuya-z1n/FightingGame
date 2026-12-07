@@ -96,7 +96,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 0}
+  m_LightingDataAsset: {fileID: 112000000, guid: 169d03fb30a9bd345b51d50afa2721d2, type: 2}
   m_LightingSettings: {fileID: 0}
 --- !u!196 &4
 NavMeshSettings:
@@ -606,7 +606,7 @@ MonoBehaviour:
   - button: {fileID: 1865174529}
     sceneName: AttackCustom
   - button: {fileID: 997769386}
-    sceneName: AttackCustom
+    sceneName: GameScene
   - button: {fileID: 1124291299}
     sceneName: AttackCustom
   normalColor: {r: 1, g: 1, b: 1, a: 1}
