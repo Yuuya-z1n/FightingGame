@@ -95,6 +95,13 @@ namespace FightSim
         public int attackIndex;  // AttackType の値
     }
 
+    public enum CounterType : byte {
+        None,
+        Counter,
+        Punish
+    }
+
+
     public enum FighterStateId : byte
     {
         Idle,
@@ -160,22 +167,22 @@ namespace FightSim
         // ---- 移動 ----
         public int walkForwardSpeed = 83;
         public int walkBackSpeed = 75;
-        public int jumpSpeed = 150;
-        public int jumpForwardSpeed = 83;
-        public int jumpBackSpeed = 75;
-        public int gravity = 7;
+        public int jumpSpeed = 500;
+        public int jumpForwardSpeed = 90;
+        public int jumpBackSpeed = 70;
+        public int gravity = 20;
         public int hitStunGroundFriction = 2; // 食らい・ガード硬直中、地上でのノックバックの減速
         public int downFrame = 40;            // ダウン中のフレーム数
-        public int wakeUpFrame = 20;            // 起き上がりのフレーム数
+        public int wakeUpFrame = 35;            // 起き上がりのフレーム数
 
-        public int throwTechFrames = 4;      // 掴まれてから投げ抜けできるフレーム数
+        public int throwTechFrames = 6;      // 掴まれてから投げ抜けできるフレーム数
         public int throwEscFrames = 30;       // 投げ抜け後、両者が動けない時間
-        public int throwEscPushSpeed = 40;    // 投げ抜け時に離れる初速（sim単位/フレーム）
-        public int throwMotionFrames = 40;          // 投げアニメーションの長さ
+        public int throwEscPushSpeed = 120;    // 投げ抜け時に離れる初速（sim単位/フレーム）
+        public int throwMotionFrames = 60;          // 投げアニメーションの長さ
 
-        public int stepInputFrames = 12;      // ステップの入力受付
+        public int stepInputFrames = 8;      // ステップの入力受付
         public int forwardStepSpeed = 130;    // 前ステップの速度
-        public int forwardStepFrames = 16;    // 前ステップの長さ
+        public int forwardStepFrames = 23;    // 前ステップの長さ
         public int backStepSpeed = 110;       // 後ろステップの速度
         public int backStepFrames = 16;       // 後ろステップの長さ
 
@@ -188,6 +195,12 @@ namespace FightSim
         public int comboMinScale = 20;          // 補正率の下限
         public int specialMinScale = 30;        // 必殺技ヒット時の最低保証ダメージ割合
 
+        // --- カウンター ---
+        public int counterScale = 120;         // カウンターヒット時のダメージ倍率(%)
+        public int counterStunBonus = 4;
+        public int punishScale = 120;
+        public int punishStunBonus = 8;
+
         // ---- 必殺技 ----
         // 通常技がヒット/ガードされた後に、必殺技でキャンセルできるか
         public bool allowSpecialCancel = true;
@@ -199,17 +212,17 @@ namespace FightSim
         };
 
         // ---- 判定ボックス（幅・高さ。原点 = 足元の中心）----
-        public int pushWidth = 600;          // 押し合い判定
-        public int standPushHeight = 1000;
-        public int crouchPushHeight = 700;
-        public int hurtWidth = 700;          // 食らい判定
-        public int standHurtHeight = 1700;
-        public int crouchHurtHeight = 1100;
+        public int pushWidth = 1000;          // 押し合い判定
+        public int standPushHeight = 5000;
+        public int crouchPushHeight = 2500;
+        public int hurtWidth = 1000;          // 食らい判定
+        public int standHurtHeight = 5000;
+        public int crouchHurtHeight = 2500;
 
         // ---- ステージ ----
-        public int stageMinX = -10000;       // ステージ左端
-        public int stageMaxX = 10000;        // ステージ右端
-        public int maxSeparation = 9000;     // 2人の最大距離（カメラが引き切った時の画面幅に合わせる）
+        public int stageMinX = -20000;       // ステージ左端
+        public int stageMaxX = 20000;        // ステージ右端
+        public int maxSeparation = 12000;     // 2人の最大距離（カメラが引き切った時の画面幅に合わせる）
         public int startX = 3000;            // 初期位置（1Pは -startX、2Pは +startX）
     }
 
@@ -332,6 +345,7 @@ namespace FightSim
         public int comboCount;    // 今のコンボで受けたヒット数
         public bool knockdown;    // ダウン確定
         public int comboScale;    // 現在のコンボ補正率
+        public CounterType counterType; // カウンター / パニッシュの判定
         public bool throwBack;    // 投げ成立中に後ろが入っているか
         public InputButtons prevButtons; // 前フレームの入力（押した瞬間の検出用）
         public int bufLight;      // 先行入力の残りフレーム

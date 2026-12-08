@@ -1,4 +1,3 @@
-using EffekseerTool.Data.Value;
 using System;
 
 namespace FightSim
@@ -631,6 +630,7 @@ namespace FightSim
             s.stateFrame = 0;
             s.knockdown = false;
             s.comboCount = 0;
+            s.counterType = CounterType.None;
             s.stateId = s.Grounded ? FighterStateId.Idle : AirborneState(s);
         }
 
@@ -1011,13 +1011,15 @@ namespace FightSim
             // 防御側
             if (hit0)
             {
+                int defenderIndex = 0;
                 if (blocked0) ApplyBlockToDefender(ref f[1], atk0, face0, crouchGuard0);
-                else ApplyHitToDefender(ref f[1], atk0, face0, f[0].attackIndex, EffectiveLevel(0, atk0));
+                else ApplyHitToDefender(ref f[1], atk0, face0, f[0].attackIndex, EffectiveLevel(0, atk0), defenderIndex);
             }
             if (hit1)
             {
+                int defenderIndex = 1;
                 if (blocked1) ApplyBlockToDefender(ref f[0], atk1, face1, crouchGuard1);
-                else ApplyHitToDefender(ref f[0], atk1, face1, f[1].attackIndex, EffectiveLevel(1, atk1));
+                else ApplyHitToDefender(ref f[0], atk1, face1, f[1].attackIndex, EffectiveLevel(1, atk1), defenderIndex);
             }
         }
 
@@ -1205,7 +1207,7 @@ namespace FightSim
             EndToNeutral(ref f[attacker]);
             f[attacker].hitStopFrames = Math.Max(f[attacker].hitStopFrames, atk.hitStop);
 
-            ApplyHitToDefender(ref f[defender], atk, knockBackToRight, attackIndex, GuardType.Unblockable);
+            ApplyHitToDefender(ref f[defender], atk, knockBackToRight, attackIndex, GuardType.Unblockable, defender);
         }
 
         // 後ろ入力が入っているかどうか
@@ -1215,7 +1217,7 @@ namespace FightSim
             return numpad == 1 || numpad == 4 || numpad == 7;
         }
 
-        private void ApplyHitToDefender(ref FighterSimState d, AttackFrameData atk, bool attackerFacingRight, int attackIndex, GuardType level)
+        private void ApplyHitToDefender(ref FighterSimState d, AttackFrameData atk, bool attackerFacingRight, int attackIndex, GuardType level, int defenderIndex)
         {
             // 被弾時、空中にいたか
             bool hitInAir = !d.Grounded;
@@ -1228,7 +1230,15 @@ namespace FightSim
             bool first = d.comboCount == 0;
             int scale = first ? 100 : d.comboScale;
             int effective = IsSpecialMove(attackIndex) ? Math.Max(scale, p.specialMinScale) : scale;
-            int dmg = atk.damage * effective / 100;
+
+            // カウンター補正(一段目だけ)
+            CounterType counter = CounterType.None;
+            if(first)
+            {
+                counter = JudgeCounter(d, defenderIndex);
+                d.counterType = counter;
+            }
+            int dmg = atk.damage * effective * CounterScale(counter) / 10000;
             if (atk.damage > 0 && dmg < 1) dmg = 1;
             int starter = atk.comboStarterScale > 0 ? atk.comboStarterScale : p.comboStarterDefault;
             d.comboScale = Math.Max(p.comboMinScale, scale - (first ? starter : p.comboStep));
@@ -1245,7 +1255,7 @@ namespace FightSim
             d.velY = atk.knockbackY;
 
             d.hitStopFrames = Math.Max(d.hitStopFrames, atk.hitStop);
-            d.hitStunFrames = atk.hitStun;
+            d.hitStunFrames = atk.hitStun + CounterStunBonus(counter);
 
             // コンボ数を数え、技のしきい値に達していればダウン確定
             d.comboCount++;
@@ -1264,6 +1274,40 @@ namespace FightSim
             {
                 d.knockdown = false;
                 d.stateId = FighterStateId.Down;
+            }
+        }
+
+        private CounterType JudgeCounter(FighterSimState defender, int index)
+        {
+            if (!IsAttackState(defender.stateId) && defender.stateId != FighterStateId.ThrowMiss) 
+                return CounterType.None;
+
+            if(defender.attackIndex < 0 || defender.attackIndex >= attacks[index].Length)
+                return CounterType.None;
+
+            AttackFrameData own = attacks[index][defender.attackIndex];
+            if (!own.IsValid) return CounterType.None;
+
+            return defender.stateFrame < own.startup ? CounterType.Counter : CounterType.Punish;
+        }
+
+        private int CounterScale(CounterType type)
+        {
+            switch (type)
+            {
+                case CounterType.Counter: return p.counterScale;
+                case CounterType.Punish: return p.punishScale;
+                default: return 100;
+            }
+        }
+
+        private int CounterStunBonus(CounterType type)
+        {
+            switch (type)
+            {
+                case CounterType.Counter: return p.counterStunBonus;
+                case CounterType.Punish: return p.punishStunBonus;
+                default: return 0;
             }
         }
 

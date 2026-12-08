@@ -605,7 +605,7 @@ MonoBehaviour:
   - button: {fileID: 1865174529}
     sceneName: StandbyScene
   - button: {fileID: 997769386}
-    sceneName: StandbyScene
+    sceneName: GameScene
   - button: {fileID: 1124291299}
     sceneName: StandbyScene
   normalColor: {r: 1, g: 1, b: 1, a: 1}
