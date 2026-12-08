@@ -19,6 +19,8 @@ public class SaveAttackCustom : MonoBehaviour
     [SerializeField] InputActionReference decidebuttonAction; // Aボタン
     [SerializeField] InputActionReference cancelbuttonAction; // Bボタン
 
+    private bool saveSucceeded = false;
+
     private bool finalConfirmationReady = false;
     private bool waitForReedit = false;
     private bool saveCompleted = false;
@@ -89,6 +91,7 @@ public class SaveAttackCustom : MonoBehaviour
 
     public void SaveData()
     {
+        saveSucceeded = false;
         if (attackCustom == null || specialMove == null)
         {
             Debug.LogError("通常技または必殺技の設定が取得できません。");
@@ -285,6 +288,7 @@ public class SaveAttackCustom : MonoBehaviour
             csv.ToString(),
             new UTF8Encoding(true)
         );
+        saveSucceeded = true;
 
         Debug.Log("CSVを保存しました: " + filePath);
 
@@ -339,8 +343,20 @@ public class SaveAttackCustom : MonoBehaviour
             decidebuttonAction.action.WasPressedThisFrame())
         {
             SaveData();
-            saveCompleted = true;
-            return;
+            if (saveSucceeded)
+            {
+                saveCompleted = true;
+                if (menuManager != null)
+                {
+                    menuManager.OpenMenuAfterSave();
+
+                }
+                else
+                {
+                    Debug.LogWarning("MenuManagerが設定されていません。");
+                }
+                return;
+            }
         }
 
         // Bボタン：キャンセルして通常技画面へ戻る

@@ -84,6 +84,7 @@ public class AttackCustom : MonoBehaviour
     [Header("色")]
     [SerializeField] Color normalColor = Color.white;
 
+
     public int attackIndex = 0;  // 0=小 1=中 2=大
     public int rowIndex = 0;     // 0=ダメージ 1=発生 2=硬直
 
@@ -105,6 +106,11 @@ public class AttackCustom : MonoBehaviour
     int lastX, lastY; // D-padのエッジ検出用
 
     [SerializeField] GameObject[] hideObjects;
+
+    [Header("画面切り替え")]
+    [SerializeField] private FightManager fightManager;
+    [SerializeField] private GameObject presetSelectionPanel;
+
 
     [SerializeField] private Color selectedColor = Color.red;
 
@@ -438,6 +444,25 @@ public class AttackCustom : MonoBehaviour
 
         RefreshColors();
         SelectCurrentButton();
+
+        // 全9項目が確定したら攻撃カスタムを確定
+        if (IsAllConfirmed())
+        {
+            if (fightManager == null)
+            {
+                Debug.LogError("FightManagerが設定されていません");
+                return;
+            }
+
+            // 攻撃カスタム用CSVを使用
+            fightManager.InitializeWithCsv("test");
+
+            // プリセット選択UIを閉じる
+            if (presetSelectionPanel != null)
+                presetSelectionPanel.SetActive(false);
+
+            Debug.Log("攻撃カスタムを確定しました");
+        }
     }
 
     void CancelLastConfirmed()

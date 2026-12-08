@@ -4565,7 +4565,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -0.0000019073486}
+  m_AnchoredPosition: {x: 0, y: -0.000019073486}
   m_SizeDelta: {x: 0, y: 28}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &3146375834046625013
@@ -11014,8 +11014,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 3669429273919229653}
   m_HandleRect: {fileID: 1992174541816377499}
   m_Direction: 2
-  m_Value: 1
-  m_Size: 1
+  m_Value: 0
+  m_Size: 0.8133331
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -13166,6 +13166,7 @@ GameObject:
   - component: {fileID: 8501317149573606219}
   - component: {fileID: 5332476860980583120}
   - component: {fileID: 7012041994437960649}
+  - component: {fileID: 2456235094509619809}
   m_Layer: 0
   m_Name: MenuManager
   m_TagString: Untagged
@@ -13337,6 +13338,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 84d6909418e07c4449306cb1d343c14d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &2456235094509619809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8289934449490667593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc165a6d06adcc545b3aba644791a806, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  MattingSceneName: GameScene
 --- !u!1 &8308519568947592702
 GameObject:
   m_ObjectHideFlags: 0
@@ -14375,6 +14389,8 @@ MonoBehaviour:
   - {fileID: 4427507636570154356}
   - {fileID: 6975306934970517450}
   - {fileID: 7606681764699968174}
+  fightManager: {fileID: 0}
+  presetSelectionPanel: {fileID: 4481666119302563548, guid: e624a213a0372d84786ffdcb972e4731, type: 3}
   selectedColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!1 &9064947155646874260
 GameObject:

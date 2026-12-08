@@ -26,6 +26,11 @@ public class PresetManager : MonoBehaviour
     [Header("Display Settings")]
     [SerializeField] private float sideAlpha = 0.4f;
 
+    [Header("画面切り替え")]
+    [SerializeField] private FightManager fightManager;
+    [SerializeField] private GameObject presetSelectionPanel;
+
+
     private int selectedIndex = 0;
     private int lastX = 0;
 
@@ -222,6 +227,7 @@ public class PresetManager : MonoBehaviour
         moveCoroutine = null;
     }
 
+
     private void DecidePreset()
     {
         if (presets == null ||
@@ -237,9 +243,20 @@ public class PresetManager : MonoBehaviour
             return;
         }
 
+        if (fightManager == null)
+        {
+            Debug.LogError("FightManagerが設定されていません");
+            return;
+        }
+
         SelectedPreset = selected.presetSettings;
 
         Debug.Log("選択したプリセット：" + selected.presetName);
         Debug.Log("CSV：" + SelectedPreset.name);
+
+        fightManager.InitializeWithCsv(SelectedPreset.name);
+
+        if (presetSelectionPanel != null)
+            presetSelectionPanel.SetActive(false);
     }
 }

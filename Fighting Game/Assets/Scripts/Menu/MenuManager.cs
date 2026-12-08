@@ -196,6 +196,29 @@ public class MenuManager : MonoBehaviour
             ResumeGameTime();
         }
     }
+    // セーブ完了後に親Menuを開く
+    public void OpenMenuAfterSave()
+    {
+        if (menuPanel == null) return;
+
+        // 子Menuをすべて閉じる
+        CloseAllChildMenus();
+
+        // 停止前の時間倍率を保存
+        if (Time.timeScale != 0f)
+            previousTimeScale = Time.timeScale;
+
+        // ゲームを停止
+        Time.timeScale = 0f;
+
+        openedFromMenuButton = false;
+
+        menuPanel.SetActive(true);
+        openMenu = true;
+
+        selectedIndex = 0;
+        RefreshSelection();
+    }
     void CloseAllChildMenus()
     {
         // 独自の閉じる処理を持つメニュー
