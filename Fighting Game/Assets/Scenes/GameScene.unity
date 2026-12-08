@@ -2562,7 +2562,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   view1: {fileID: 377136883}
   view2: {fileID: 1262139240}
-  csvResourceName: test
+  csvResourceName1P: test
+  csvResourceName2P: test2
   fighterParams:
     maxHealth: 100000
     chipCanKill: 1
@@ -2579,7 +2580,7 @@ MonoBehaviour:
     throwEscFrames: 30
     throwEscPushSpeed: 120
     throwMotionFrames: 60
-    stepInputFrames: 19
+    stepInputFrames: 8
     forwardStepSpeed: 130
     forwardStepFrames: 23
     backStepSpeed: 110
@@ -2589,6 +2590,10 @@ MonoBehaviour:
     comboStep: 10
     comboMinScale: 20
     specialMinScale: 30
+    counterScale: 120
+    counterStunBonus: 4
+    punishScale: 120
+    punishStunBonus: 8
     allowSpecialCancel: 1
     specialBindings:
     - direction: 6

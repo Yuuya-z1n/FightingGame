@@ -21,6 +21,7 @@ public struct NetFighter : INetworkStruct
     public int comboCount;
     public NetworkBool knockdown;
     public int comboScale;
+    public CounterType counterType;
     public NetworkBool throwBack;
 
     public ushort prevButtons;
@@ -77,6 +78,7 @@ public static class NetSimConvert
         n.comboCount = s.comboCount;
         n.knockdown = s.knockdown;
         n.comboScale = s.comboScale;
+        n.counterType = s.counterType;
         n.throwBack = s.throwBack;
         n.prevButtons = (ushort)s.prevButtons;
         n.bufLight = s.bufLight;
@@ -106,6 +108,7 @@ public static class NetSimConvert
         s.comboCount = n.comboCount;
         s.knockdown = n.knockdown;
         s.comboScale = n.comboScale;
+        s.counterType = n.counterType;
         s.throwBack = n.throwBack;
         s.prevButtons = (InputButtons)n.prevButtons;
         s.bufLight = n.bufLight;
