@@ -1,4 +1,3 @@
-using EffekseerTool.Data.Value;
 using System;
 
 namespace FightSim
