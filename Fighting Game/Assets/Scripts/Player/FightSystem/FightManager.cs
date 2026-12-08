@@ -40,6 +40,9 @@ public class FightManager : MonoBehaviour
     private LocalInputSource input2;
     private float accumulator;
 
+    // シーンをまたいで使用するCSV名
+    private static string selectedCsvResourceName;
+
     public FrameRecorder FrameRecorder { get; private set; } = new FrameRecorder();
 
     public MatchSim Sim { get { return sim; } }
@@ -54,18 +57,68 @@ public class FightManager : MonoBehaviour
     private void Awake()
     {
         ValidateSpecialBindings();
+
+        // 選択済みCSVがあればそちらを使用
+        if (!string.IsNullOrEmpty(selectedCsvResourceName))
+        {
+            csvResourceName1P = selectedCsvResourceName;
+        }
+
         AttackFrameData[] attacks1P = LoadAttackTable(csvResourceName1P);
-        bool sameCsv = string.IsNullOrEmpty(csvResourceName2P) || csvResourceName2P == csvResourceName1P;
-        AttackFrameData[] attacks2P = sameCsv ? attacks1P : LoadAttackTable(csvResourceName2P);
+
+        bool sameCsv = string.IsNullOrEmpty(csvResourceName2P) ||
+                       csvResourceName2P == csvResourceName1P;
+
+        AttackFrameData[] attacks2P =
+            sameCsv ? attacks1P : LoadAttackTable(csvResourceName2P);
+
         sim = new MatchSim(fighterParams, attacks1P, attacks2P);
         round = new RoundSim(sim, roundParams);
+
         input1 = new LocalInputSource(0);
         input2 = new LocalInputSource(1);
     }
 
+    public void InitializeWithCsv(string csvName)
+    {
+        if (string.IsNullOrEmpty(csvName))
+        {
+            Debug.LogError("CSV名が指定されていません");
+            return;
+        }
+
+        csvResourceName1P = csvName;
+        selectedCsvResourceName = csvName;
+
+        ValidateSpecialBindings();
+
+        AttackFrameData[] attacks1P = LoadAttackTable(csvResourceName1P);
+
+        bool sameCsv =
+            string.IsNullOrEmpty(csvResourceName2P) ||
+            csvResourceName2P == csvResourceName1P;
+
+        AttackFrameData[] attacks2P =
+            sameCsv ? attacks1P : LoadAttackTable(csvResourceName2P);
+
+        sim = new MatchSim(fighterParams, attacks1P, attacks2P);
+        round = new RoundSim(sim, roundParams);
+
+        input1 = new LocalInputSource(0);
+        input2 = new LocalInputSource(1);
+
+        accumulator = 0f;
+
+        SnapViews();
+
+        Debug.Log("対戦データを初期化しました。CSV：" + csvName);
+    }
+
+
     private void Start()
     {
-        SnapViews();
+        if (sim != null)
+            SnapViews();
     }
 
     // Special Bindings が、必殺技の「弱版（〜_L）」を指しているか確認する。
