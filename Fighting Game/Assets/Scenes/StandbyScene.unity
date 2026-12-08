@@ -2134,7 +2134,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1771266905192951517, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0000038146973
+      value: -0.000020980835
       objectReference: {fileID: 0}
     - target: {fileID: 1992174541816377499, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
       propertyPath: m_AnchorMax.x
@@ -2156,6 +2156,10 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3611370079137809187, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
+      propertyPath: fightManager
+      value: 
+      objectReference: {fileID: 1553381507}
     - target: {fileID: 3698304232909400655, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -2247,6 +2251,18 @@ PrefabInstance:
     - target: {fileID: 8756930804939866973, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100368134490966800, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1352440025}
+    - target: {fileID: 9100368134490966800, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: GoToMatting
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100368134490966800, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: MattingMenu, Assembly-CSharp
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2392,6 +2408,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2624084204684993753, guid: e624a213a0372d84786ffdcb972e4731, type: 3}
+      propertyPath: fightManager
+      value: 
+      objectReference: {fileID: 1553381507}
+    - target: {fileID: 2624084204684993753, guid: e624a213a0372d84786ffdcb972e4731, type: 3}
+      propertyPath: presetSelectionPanel
+      value: 
+      objectReference: {fileID: 1326211932}
     - target: {fileID: 4481666119302563548, guid: e624a213a0372d84786ffdcb972e4731, type: 3}
       propertyPath: m_Name
       value: PresetManager
@@ -2695,6 +2719,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4481666119302563548, guid: e624a213a0372d84786ffdcb972e4731, type: 3}
   m_PrefabInstance: {fileID: 1112763696}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1352440025 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2456235094509619809, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
+  m_PrefabInstance: {fileID: 890937391}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc165a6d06adcc545b3aba644791a806, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1372528342
 GameObject:
   m_ObjectHideFlags: 0
