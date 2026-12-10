@@ -2158,7 +2158,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1771266905192951517, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.000017166138
+      value: 0.000036239624
       objectReference: {fileID: 0}
     - target: {fileID: 1992174541816377499, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
       propertyPath: m_AnchorMax.x
@@ -2894,7 +2894,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1553381508}
   - component: {fileID: 1553381507}
-  - component: {fileID: 1553381506}
   m_Layer: 0
   m_Name: FightManager
   m_TagString: Untagged
@@ -2902,21 +2901,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1553381506
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1553381505}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b27b919ad1c48c428b9ead541855044, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  manager: {fileID: 1553381507}
-  visible: 1
-  hitResultHighlightFrames: 90
 --- !u!114 &1553381507
 MonoBehaviour:
   m_ObjectHideFlags: 0
