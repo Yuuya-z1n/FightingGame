@@ -2617,6 +2617,8 @@ MonoBehaviour:
     winPoseFrames: 150
   showBoxes: 1
   enableResetKey: 1
+  attackCustom: {fileID: 0}
+  specialCustom: {fileID: 0}
 --- !u!4 &1631905673
 Transform:
   m_ObjectHideFlags: 0

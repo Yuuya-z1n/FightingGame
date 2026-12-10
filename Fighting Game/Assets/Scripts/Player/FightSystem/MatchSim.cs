@@ -27,7 +27,12 @@ namespace FightSim
         private readonly HitLog[] lastHit = new HitLog[2]; // デバッグ用（防御側ごとの直近のヒット結果）
         private readonly HitCheckLog[] lastCheck = new HitCheckLog[2]; // デバッグ用（攻撃側ごとの直近の判定チェック）
         private int frame;
-
+      
+        // 対戦統計（ラウンドリセットでは初期化しない）
+        private int[] counterCounts = new int[2];
+        private int[] punishCounterCounts = new int[2];
+        private int[] comboCounts = new int[2];
+        private int[] maxComboHits = new int[2];
         // デバッグ用
         public Action<string> debugLog;
 
@@ -53,6 +58,7 @@ namespace FightSim
             return f[i];
         }
 
+
         // フレームメーター用：攻撃データを取得
         public AttackFrameData GetAttackData(int player, int attackIndex)
         {
@@ -60,6 +66,25 @@ namespace FightSim
                 return new AttackFrameData();
 
             return attacks[player][attackIndex];
+        }
+
+        public struct PlayerFightStats
+        {
+            public int counterCount;
+            public int punishCounterCount;
+            public int comboCount;
+            public int maxComboHits;
+        }
+        public PlayerFightStats GetPlayerFightStats(int playerIndex)
+        {
+            PlayerFightStats stats = new PlayerFightStats();
+
+            stats.counterCount = counterCounts[playerIndex];
+            stats.punishCounterCount = punishCounterCounts[playerIndex];
+            stats.comboCount = comboCounts[playerIndex];
+            stats.maxComboHits = maxComboHits[playerIndex];
+
+            return stats;
         }
 
         // 従来の呼び出し用
@@ -1235,10 +1260,20 @@ namespace FightSim
 
             // カウンター補正(一段目だけ)
             CounterType counter = CounterType.None;
-            if(first)
+            if (first)
             {
                 counter = JudgeCounter(d, defenderIndex);
                 d.counterType = counter;
+
+                // 攻撃したプレイヤーの統計を加算
+                int attackerIndex = 1 - defenderIndex;
+
+                if (counter == CounterType.Counter)
+                    counterCounts[attackerIndex]++;
+                else if (counter == CounterType.Punish)
+                    punishCounterCounts[attackerIndex]++;
+
+                comboCounts[attackerIndex]++;
             }
             else
             {
@@ -1265,6 +1300,15 @@ namespace FightSim
 
             // コンボ数を数え、技のしきい値に達していればダウン確定
             d.comboCount++;
+
+            // 攻撃したプレイヤーの最大コンボヒット数を更新
+            int comboAttackerIndex = 1 - defenderIndex;
+
+            if (d.comboCount > maxComboHits[comboAttackerIndex])
+            {
+                maxComboHits[comboAttackerIndex] = d.comboCount;
+            }
+
             if (atk.knockDownCombo > 0 && d.comboCount >= atk.knockDownCombo) d.knockdown = true;
 
             if (hitInAir) d.knockdown = true;
@@ -1365,5 +1409,13 @@ namespace FightSim
             if (value < target) return Math.Min(value + maxDelta, target);
             return Math.Max(value - maxDelta, target);
         }
+        public void ResetFightStats()
+        {
+            Array.Clear(counterCounts, 0, counterCounts.Length);
+            Array.Clear(punishCounterCounts, 0, punishCounterCounts.Length);
+            Array.Clear(comboCounts, 0, comboCounts.Length);
+            Array.Clear(maxComboHits, 0, maxComboHits.Length);
+        }
     }
+
 }

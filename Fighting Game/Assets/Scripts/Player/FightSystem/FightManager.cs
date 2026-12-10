@@ -40,6 +40,18 @@ public class FightManager : MonoBehaviour
     private LocalInputSource input2;
     private float accumulator;
 
+    [Header("FightLog")]
+    [SerializeField] private AttackCustom attackCustom;
+    [SerializeField] private SpecialCustom specialCustom;
+
+    private FightLog.CustomData fightCustomData;
+
+    private FightLog.PlayerFightStats player1Stats;
+    private FightLog.PlayerFightStats player2Stats;
+
+    private bool fightLogSaved = false;
+    private bool isFirstRoundStart = true;
+
     // シーンをまたいで使用するCSV名
     private static string selectedCsvResourceName;
 
@@ -114,6 +126,11 @@ public class FightManager : MonoBehaviour
         SnapViews();
 
         Debug.Log("対戦データを初期化しました。CSV：" + csvName);
+        CaptureFightCustomData();
+        player1Stats = new FightLog.PlayerFightStats();
+        player2Stats = new FightLog.PlayerFightStats();
+
+        fightLogSaved = false;
     }
 
 
@@ -193,6 +210,22 @@ public class FightManager : MonoBehaviour
     {
         round.Tick(input1.Consume(), input2.Consume());
 
+        // 試合終了時にFightLogを一度だけ保存
+        if (round.Phase == RoundPhase.MatchEnd && !fightLogSaved)
+        {
+            FightLog.PlayerFightStats stats1 =
+                ConvertFightStats(sim.GetPlayerFightStats(0));
+
+            FightLog.PlayerFightStats stats2 =
+                ConvertFightStats(sim.GetPlayerFightStats(1));
+
+            FightLog.Save(fightCustomData, stats1, stats2);
+
+            fightLogSaved = true;
+
+            Debug.Log("FightLogを保存しました");
+        }
+
         if (round.SimWasReset)
         {
             SnapViews();
@@ -208,7 +241,9 @@ public class FightManager : MonoBehaviour
     public void ResetMatch()
     {
         round.ResetMatch();
+        sim.ResetFightStats();
         accumulator = 0f;
+        fightLogSaved = false;
         SnapViews();
     }
 
@@ -265,5 +300,26 @@ public class FightManager : MonoBehaviour
         Vector3 max = view.ToWorld(r.maxX, r.maxY);
         Gizmos.color = color;
         Gizmos.DrawWireCube((min + max) * 0.5f, new Vector3(max.x - min.x, max.y - min.y, 0.05f));
+    }
+    private void CaptureFightCustomData()
+    {
+        fightCustomData = FightLog.GetCustomData(
+            attackCustom,
+            specialCustom
+        );
+
+        Debug.Log("FightLog用のカスタムデータを取得しました");
+    }
+    private FightLog.PlayerFightStats ConvertFightStats(MatchSim.PlayerFightStats source)
+    {
+        FightLog.PlayerFightStats stats =
+            new FightLog.PlayerFightStats();
+
+        stats.counterCount = source.counterCount;
+        stats.punishCounterCount = source.punishCounterCount;
+        stats.comboCount = source.comboCount;
+        stats.maxComboHits = source.maxComboHits;
+
+        return stats;
     }
 }
