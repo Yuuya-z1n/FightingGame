@@ -48,6 +48,7 @@ namespace FightSim
     {
         private readonly MatchSim sim;
         private readonly RoundParams rp;
+        private readonly FighterParams fighterParam;
 
         private RoundPhase phase;
         private int phaseFrame;     // 今のフェーズになってからの経過ティック
@@ -62,6 +63,7 @@ namespace FightSim
 
         public MatchSim Match { get { return sim; } }
         public RoundParams Params { get { return rp; } }
+
         public RoundPhase Phase { get { return phase; } }
         public int PhaseFrame { get { return phaseFrame; } }
         public int RoundNumber { get { return roundNumber; } }
@@ -103,10 +105,11 @@ namespace FightSim
             return player == 0 ? wins0 : wins1;
         }
 
-        public RoundSim(MatchSim match, RoundParams parameters)
+        public RoundSim(MatchSim match, RoundParams parameters, FighterParams fighterParameters)
         {
             sim = match;
             rp = parameters;
+            fighterParam = fighterParameters;
             wins0 = 0;
             wins1 = 0;
             roundNumber = 1;
@@ -164,7 +167,9 @@ namespace FightSim
         {
             sim.Reset();
             timerFrames = TimerEnabled ? rp.roundTimeSeconds * SimConst.fps : 0;
-            phase = RoundPhase.Intro;
+            // スタンバイシーンの時は戦闘フェーズから開始
+            if (fighterParam.isStandby) phase = RoundPhase.Fight;
+            else                        phase = RoundPhase.Intro;
             phaseFrame = 0;
             endReason = RoundEndReason.None;
             roundWinner = -1;

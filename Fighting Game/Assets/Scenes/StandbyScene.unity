@@ -2158,7 +2158,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1771266905192951517, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.000032424927
+      value: -0.000017166138
       objectReference: {fileID: 0}
     - target: {fileID: 1992174541816377499, guid: 6727b1b4657507d47a35cdafa9cfb262, type: 3}
       propertyPath: m_AnchorMax.x
@@ -2715,7 +2715,7 @@ MonoBehaviour:
   winOffColor: {r: 1, g: 1, b: 1, a: 0.25}
   bannerText: {fileID: 2063201477}
   subText: {fileID: 1672020541}
-  fightBannerFrames: 40
+  fightBannerFrames: 0
 --- !u!1 &1274720491
 GameObject:
   m_ObjectHideFlags: 0
@@ -2934,7 +2934,9 @@ MonoBehaviour:
   csvResourceName1P: test
   csvResourceName2P: test2
   fighterParams:
-    maxHealth: 2147483647
+    isStandby: 1
+    repairHealthSeconds: 1
+    maxHealth: 100000
     chipCanKill: 0
     walkForwardSpeed: 83
     walkBackSpeed: 75
@@ -2980,8 +2982,8 @@ MonoBehaviour:
   roundParams:
     roundsToWin: 2
     roundTimeSeconds: 0
-    introFrames: 180
-    roundEndFrames: 180
+    introFrames: 0
+    roundEndFrames: 0
     winPoseDelayFrames: 180
     winPoseFrames: 150
   showBoxes: 1

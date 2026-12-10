@@ -18,7 +18,6 @@ namespace FightSim
     /// 対戦のシミュレーション本体。UnityEngine に依存しない。
     /// Tick(入力1P, 入力2P) を 1/60 秒ごとに1回呼ぶだけで、全てが1フレーム進む。
     ///   同じ初期状態 + 同じ入力列 → 必ず同じ結果（整数演算のみ）。
-    /// 将来 Photon Fusion に載せる時は、この Tick を FixedUpdateNetwork から呼ぶ。
     /// </summary>
     public class MatchSim
     {
@@ -28,12 +27,14 @@ namespace FightSim
         private readonly HitLog[] lastHit = new HitLog[2]; // デバッグ用（防御側ごとの直近のヒット結果）
         private readonly HitCheckLog[] lastCheck = new HitCheckLog[2]; // デバッグ用（攻撃側ごとの直近の判定チェック）
         private int frame;
-
+      
         // 対戦統計（ラウンドリセットでは初期化しない）
         private int[] counterCounts = new int[2];
         private int[] punishCounterCounts = new int[2];
         private int[] comboCounts = new int[2];
         private int[] maxComboHits = new int[2];
+        // デバッグ用
+        public Action<string> debugLog;
 
         public int Frame { get { return frame; } }
         public bool IsOver { get { return f[0].health <= 0 || f[1].health <= 0; } }
@@ -1037,13 +1038,13 @@ namespace FightSim
             // 防御側
             if (hit0)
             {
-                int defenderIndex = 0;
+                int defenderIndex = 1;
                 if (blocked0) ApplyBlockToDefender(ref f[1], atk0, face0, crouchGuard0);
                 else ApplyHitToDefender(ref f[1], atk0, face0, f[0].attackIndex, EffectiveLevel(0, atk0), defenderIndex);
             }
             if (hit1)
             {
-                int defenderIndex = 1;
+                int defenderIndex = 0;
                 if (blocked1) ApplyBlockToDefender(ref f[0], atk1, face1, crouchGuard1);
                 else ApplyHitToDefender(ref f[0], atk1, face1, f[1].attackIndex, EffectiveLevel(1, atk1), defenderIndex);
             }
@@ -1177,7 +1178,7 @@ namespace FightSim
         // 投げ中
         private void ResolveThrowStates()
         {
-            // ほぼ起きないが、掴んだ相手がいない場合の保険
+            // ほぼ起きないが、掴んだ相手がその場にいない場合の保険
             for (int a = 0; a < 2; a++)
             {
                 if (f[a].stateId == FighterStateId.Throwing && f[1 - a].stateId != FighterStateId.Thrown)
@@ -1274,6 +1275,10 @@ namespace FightSim
 
                 comboCounts[attackerIndex]++;
             }
+            else
+            {
+                Log($"[Counter] P{defenderIndex + 1} コンボ中の被弾のため判定しない (comboCount={d.comboCount})");
+            }
             int dmg = atk.damage * effective * CounterScale(counter) / 10000;
             if (atk.damage > 0 && dmg < 1) dmg = 1;
             int starter = atk.comboStarterScale > 0 ? atk.comboStarterScale : p.comboStarterDefault;
@@ -1322,18 +1327,35 @@ namespace FightSim
             }
         }
 
+        private void Log(string text)
+        {
+            if (debugLog != null) debugLog(text);
+        }
+
         private CounterType JudgeCounter(FighterSimState defender, int index)
         {
-            if (!IsAttackState(defender.stateId) && defender.stateId != FighterStateId.ThrowMiss) 
-                return CounterType.None;
+            string who = "P" + (index + 1);
 
-            if(defender.attackIndex < 0 || defender.attackIndex >= attacks[index].Length)
+            if (!IsAttackState(defender.stateId) && defender.stateId != FighterStateId.ThrowMiss)
+            {
+                Log($"[Counter] {who} 攻撃中ではない state={defender.stateId} -> None");
                 return CounterType.None;
-
+            }
+            if (defender.attackIndex < 0 || defender.attackIndex >= attacks[index].Length)
+            {
+                Log($"[Counter] {who} attackIndex が範囲外 ({defender.attackIndex}) -> None");
+                return CounterType.None;
+            }
             AttackFrameData own = attacks[index][defender.attackIndex];
-            if (!own.IsValid) return CounterType.None;
-
-            return defender.stateFrame < own.startup ? CounterType.Counter : CounterType.Punish;
+            if (!own.IsValid)
+            {
+                Log($"[Counter] {who} {(AttackType)defender.attackIndex} の技データが無効（持続0） -> None");
+                return CounterType.None;
+            }
+            CounterType result = defender.stateFrame < own.startup ? CounterType.Counter : CounterType.Punish;
+            if (debugLog != null)
+                debugLog($"[Counter] P{index + 1} state={defender.stateId} attack={(AttackType)defender.attackIndex} frame={defender.stateFrame} startup={own.startup} active={own.active} -> {result}");
+            return result;
         }
 
         private int CounterScale(CounterType type)

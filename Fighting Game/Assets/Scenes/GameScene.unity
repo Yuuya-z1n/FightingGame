@@ -2610,7 +2610,7 @@ MonoBehaviour:
     startX: 3000
   roundParams:
     roundsToWin: 2
-    roundTimeSeconds: 0
+    roundTimeSeconds: 99
     introFrames: 180
     roundEndFrames: 180
     winPoseDelayFrames: 180
