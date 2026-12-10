@@ -2525,7 +2525,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1631905673}
   - component: {fileID: 1631905672}
-  - component: {fileID: 1631905671}
   m_Layer: 0
   m_Name: FightManager
   m_TagString: Untagged
@@ -2533,21 +2532,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1631905671
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1631905670}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b27b919ad1c48c428b9ead541855044, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  manager: {fileID: 1631905672}
-  visible: 1
-  hitResultHighlightFrames: 90
 --- !u!114 &1631905672
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2565,6 +2549,8 @@ MonoBehaviour:
   csvResourceName1P: test
   csvResourceName2P: test2
   fighterParams:
+    isStandby: 0
+    repairHealthSeconds: 1
     maxHealth: 10000
     chipCanKill: 1
     walkForwardSpeed: 83
