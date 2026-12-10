@@ -4565,7 +4565,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -0.000019073486}
+  m_AnchoredPosition: {x: 0, y: 0.000011444092}
   m_SizeDelta: {x: 0, y: 28}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &3146375834046625013
@@ -11015,7 +11015,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1992174541816377499}
   m_Direction: 2
   m_Value: 0
-  m_Size: 0.8133331
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -13159,14 +13159,14 @@ GameObject:
   m_Component:
   - component: {fileID: 7667353290274666812}
   - component: {fileID: 2270681065293291452}
-  - component: {fileID: 2483821011763344614}
   - component: {fileID: 7271401098575358232}
-  - component: {fileID: 7750710652404723413}
-  - component: {fileID: 6091463994444573018}
-  - component: {fileID: 8501317149573606219}
-  - component: {fileID: 5332476860980583120}
   - component: {fileID: 7012041994437960649}
+  - component: {fileID: 7750710652404723413}
+  - component: {fileID: 8501317149573606219}
   - component: {fileID: 2456235094509619809}
+  - component: {fileID: 6091463994444573018}
+  - component: {fileID: 5332476860980583120}
+  - component: {fileID: 2483821011763344614}
   m_Layer: 0
   m_Name: MenuManager
   m_TagString: Untagged
@@ -13228,19 +13228,6 @@ MonoBehaviour:
   selectedColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   openMenu: 0
   dummySettings: {fileID: 8501317149573606219}
---- !u!114 &2483821011763344614
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8289934449490667593}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e60a1812b35828418f2e6cd2fe72f31, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  exitButton: {fileID: 5006542883636363941}
 --- !u!114 &7271401098575358232
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13255,6 +13242,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   resumeButton: {fileID: 1679361295013384414}
   resumeTimeOnClose: 1
+--- !u!114 &7012041994437960649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8289934449490667593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84d6909418e07c4449306cb1d343c14d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &7750710652404723413
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13270,25 +13269,6 @@ MonoBehaviour:
   attackCustomPanel: {fileID: 2730653253287326088}
   openButton: {fileID: 0}
   closeButton: {fileID: 0}
---- !u!114 &6091463994444573018
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8289934449490667593}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cd58667cfd670c6498159a3f2d77f4c0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  volumePanel: {fileID: 7348353813652747640}
-  audioMixer: {fileID: 24100000, guid: 7d8de65cf8fef394bb999e909f6e1e33, type: 2}
-  masterSlider: {fileID: 1834300393411337691}
-  bgmSlider: {fileID: 1570586927727188333}
-  seSlider: {fileID: 3758865108872454221}
-  navigateAction: {fileID: 0}
-  volumeStep: 0.05
 --- !u!114 &8501317149573606219
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13313,31 +13293,6 @@ MonoBehaviour:
   hitResultText: {fileID: 3669184763282709639}
   NormalColor: {r: 1, g: 1, b: 1, a: 1}
   SelectedColor: {r: 1, g: 0, b: 0, a: 1}
---- !u!114 &5332476860980583120
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8289934449490667593}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3019c5c30518554408cf51bde7d215b2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  titleSceneName: Title
---- !u!114 &7012041994437960649
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8289934449490667593}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 84d6909418e07c4449306cb1d343c14d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &2456235094509619809
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13351,6 +13306,51 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   MattingSceneName: GameScene
+--- !u!114 &6091463994444573018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8289934449490667593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd58667cfd670c6498159a3f2d77f4c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  volumePanel: {fileID: 7348353813652747640}
+  audioMixer: {fileID: 24100000, guid: 7d8de65cf8fef394bb999e909f6e1e33, type: 2}
+  masterSlider: {fileID: 1834300393411337691}
+  bgmSlider: {fileID: 1570586927727188333}
+  seSlider: {fileID: 3758865108872454221}
+  navigateAction: {fileID: 0}
+  volumeStep: 0.05
+--- !u!114 &5332476860980583120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8289934449490667593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3019c5c30518554408cf51bde7d215b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  titleSceneName: Title
+--- !u!114 &2483821011763344614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8289934449490667593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e60a1812b35828418f2e6cd2fe72f31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  exitButton: {fileID: 5006542883636363941}
 --- !u!1 &8308519568947592702
 GameObject:
   m_ObjectHideFlags: 0

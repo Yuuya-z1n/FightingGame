@@ -26,10 +26,7 @@ public class SaveAttackCustom : MonoBehaviour
     private bool saveCompleted = false;
     private Dictionary<string, AttackData> attackDataDictionary;
 
-    //private const string ProjectFolderName = "Fighting Game";
-    private const string CsvFolderName = "Assets/Resources/Player/";
     private const string CsvFileName = "test.csv";
-
     void OnEnable()
     {
         Enable(decidebuttonAction);
@@ -78,17 +75,12 @@ public class SaveAttackCustom : MonoBehaviour
 
     private static string GetCsvFilePath()
     {
-        string desktopPath = System.Environment.GetFolderPath(
-            System.Environment.SpecialFolder.DesktopDirectory
-        );
-
         return Path.Combine(
-           // ProjectFolderName,
-            CsvFolderName,
+            Application.persistentDataPath,
+            "Player",
             CsvFileName
         );
     }
-
     public void SaveData()
     {
         saveSucceeded = false;
