@@ -63,7 +63,8 @@ public class FightHUD : MonoBehaviour
         UpdateWinMarks(p1WinMarks, r.Wins(0));
         UpdateWinMarks(p2WinMarks, r.Wins(1));
         UpdateBanner(r);
-
+        //if(r.Phase == RoundPhase.MatchEnd && Input.GetKeyDown(KeyCode.R))
+        //    RestartMatch(r);
     }
 
     private void UpdateGauge(Gauge g, float ratio)
@@ -162,6 +163,13 @@ public class FightHUD : MonoBehaviour
         }
     }
 
+    private void RestartMatch(RoundSim r)
+    {
+        if(r == null || r.Phase != RoundPhase.MatchEnd) return;
+        r.ResetMatch();
+        SetText(subText, "");
+    }
+
     private static string WinnerText(int winner)
     {
         if (winner == 0) return "P1 WIN";
@@ -173,4 +181,5 @@ public class FightHUD : MonoBehaviour
     {
         if (t != null && t.text != s) t.text = s;
     }
+
 }

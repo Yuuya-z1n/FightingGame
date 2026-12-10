@@ -53,6 +53,7 @@ public class FightDebugOverlay : MonoBehaviour
             "Vel   : " + s.velX + ", " + s.velY + "\n" +
             "Facing: " + (s.facingRight ? "Right" : "Left") + "   Grounded: " + s.Grounded + "\n" +
             "Input : " + numpad + "  " + s.prevButtons + "\n" +
+            "Counter: " + s.counterType + "\n" +
             "Buffer: L" + s.bufLight + " M" + s.bufMedium + " H" + s.bufHeavy + " T" + s.bufThrow;
 
         // ---- ガードの状況 ----

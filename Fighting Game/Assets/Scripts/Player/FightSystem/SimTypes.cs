@@ -160,6 +160,10 @@ namespace FightSim
     [Serializable]
     public class FighterParams
     {
+        // --- スタンバイシーン ---
+        public bool isStandby;
+        public int repairHealthSeconds = 1; // スタンバイシーンでの体力回復までの秒数
+
         // ---- 体力 ----
         public int maxHealth = 10000;
         public bool chipCanKill = true;      // 削りダメージで KO になるか
