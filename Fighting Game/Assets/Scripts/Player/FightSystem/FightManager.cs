@@ -73,7 +73,9 @@ public class FightManager : MonoBehaviour
             sameCsv ? attacks1P : LoadAttackTable(csvResourceName2P);
 
         sim = new MatchSim(fighterParams, attacks1P, attacks2P);
-        round = new RoundSim(sim, roundParams);
+        sim.debugLog = msg => Debug.Log(msg);
+
+        round = new RoundSim(sim, roundParams, fighterParams);
 
         input1 = new LocalInputSource(0);
         input2 = new LocalInputSource(1);
@@ -102,7 +104,7 @@ public class FightManager : MonoBehaviour
             sameCsv ? attacks1P : LoadAttackTable(csvResourceName2P);
 
         sim = new MatchSim(fighterParams, attacks1P, attacks2P);
-        round = new RoundSim(sim, roundParams);
+        round = new RoundSim(sim, roundParams, fighterParams);
 
         input1 = new LocalInputSource(0);
         input2 = new LocalInputSource(1);

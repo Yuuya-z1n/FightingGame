@@ -112,16 +112,6 @@ public class FightNetworkLauncher : MonoBehaviour, INetworkRunnerCallbacks
     {
         float cx = Screen.width * 0.5f;
 
-        //if (activeRunner == null)
-        //{
-        //    if (GUI.Button(new Rect(cx - 100, Screen.height * 0.5f - 20, 200, 40), "Online Match (Random)"))
-        //    {
-        //        StartOnline();
-        //    }
-        //    if (!string.IsNullOrEmpty(status)) GUI.Label(new Rect(cx - 150, Screen.height * 0.5f + 30, 300, 24), status);
-        //    return;
-        //}
-
         GUI.Label(new Rect(cx - 150, 60, 300, 24), status);
         GUI.Label(new Rect(cx - 150, 108, 300, 24), RttText());
 
